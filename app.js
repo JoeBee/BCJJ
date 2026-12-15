@@ -64,7 +64,7 @@
       icon: 'assets/icons/spirit-animal-detector.png',
       iconAlt: 'Spirit Animal Detector cat icon',
       mediaClass: 'card-media--spirit',
-      category: 'creative',
+      category: 'quizzes',
       featured: false,
       description:
         'Privacy-first kids PWA where 18 hand-sketched spirit animals draw themselves over your photo—complete with 18 languages, Web Audio sounds, spoken names, and QR share cards.',

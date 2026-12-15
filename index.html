@@ -10,16 +10,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body class="splash-active">
   <!-- Reusable SVG Definitions: Precision Geometric Stencil Wordmark "BCJJ" -->
   <svg class="svg-defs" aria-hidden="true" focusable="false">
     <defs>
-      <linearGradient id="bcjj-gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#f6e0b5"/>
-        <stop offset="48%" stop-color="#e0b36a"/>
-        <stop offset="100%" stop-color="#b8843c"/>
+      <linearGradient id="bcjj-splash-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#e8f3ff"/>
+        <stop offset="50%" stop-color="#7ec0ff"/>
+        <stop offset="100%" stop-color="#3578e5"/>
       </linearGradient>
 
       <linearGradient id="bcjj-sheen-grad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -88,7 +88,7 @@
 
       <div class="splash-logo-wrap">
         <svg class="splash-logo" viewBox="0 0 880 220" aria-label="BCJJ">
-          <use href="#bcjj-stencil" fill="url(#bcjj-gold-grad)"/>
+          <use href="#bcjj-stencil" fill="url(#bcjj-splash-grad)"/>
         </svg>
         <div class="splash-sheen" aria-hidden="true"></div>
       </div>
@@ -180,7 +180,7 @@
               AI &amp; Work
             </button>
             <button class="filter-pill" type="button" data-filter="quizzes">
-              Daily Quizzes
+              Quizzes &amp; Apps
             </button>
             <button class="filter-pill" type="button" data-filter="creative">
               Creative &amp; Life
@@ -220,6 +220,6 @@
     </div>
   </footer>
 
-  <script src="app.js" defer></script>
+  <script src="app.js?v=2" defer></script>
 </body>
 </html>
