@@ -4,33 +4,33 @@
    ========================================================================== */
 
 :root {
-  /* Obsidian Studio Dark Palette */
-  --bg: #0b0d11;
-  --bg-elevated: #12161f;
-  --bg-card: rgba(19, 23, 33, 0.82);
-  --bg-card-hover: rgba(25, 31, 44, 0.94);
-  --bg-header: rgba(11, 13, 17, 0.72);
-  --border: rgba(255, 255, 255, 0.085);
-  --border-strong: rgba(224, 179, 106, 0.38);
+  /* Deep Navy Blue Studio Theme */
+  --bg: #071121;
+  --bg-elevated: #0c1a32;
+  --bg-card: rgba(14, 28, 52, 0.84);
+  --bg-card-hover: rgba(20, 40, 74, 0.95);
+  --bg-header: rgba(7, 17, 33, 0.78);
+  --border: rgba(148, 188, 255, 0.14);
+  --border-strong: rgba(224, 179, 106, 0.48);
 
-  --text: #f3f5f8;
-  --text-secondary: #9aa4b5;
-  --text-muted: #6c7689;
+  --text: #f0f5ff;
+  --text-secondary: #a4b8d8;
+  --text-muted: #6f86ab;
 
   --accent: #e0b36a;
   --accent-bright: #f5d8a2;
-  --accent-soft: rgba(224, 179, 106, 0.14);
-  --accent-glow: rgba(224, 179, 106, 0.22);
+  --accent-soft: rgba(224, 179, 106, 0.16);
+  --accent-glow: rgba(76, 148, 255, 0.24);
 
-  --tag-bg: rgba(255, 255, 255, 0.055);
-  --tag-border: rgba(255, 255, 255, 0.09);
+  --tag-bg: rgba(120, 170, 255, 0.09);
+  --tag-border: rgba(148, 188, 255, 0.16);
 
-  --watermark-fill: rgba(224, 179, 106, 0.042);
-  --watermark-stroke: rgba(224, 179, 106, 0.155);
-  --grid-line: rgba(255, 255, 255, 0.028);
+  --watermark-fill: rgba(110, 168, 255, 0.05);
+  --watermark-stroke: rgba(140, 190, 255, 0.17);
+  --grid-line: rgba(140, 190, 255, 0.045);
 
-  --shadow-card: 0 18px 45px -24px rgba(0, 0, 0, 0.75);
-  --shadow-card-hover: 0 28px 64px -22px rgba(0, 0, 0, 0.9);
+  --shadow-card: 0 18px 45px -24px rgba(2, 8, 20, 0.82);
+  --shadow-card-hover: 0 28px 64px -22px rgba(2, 8, 20, 0.94);
 
   --radius-lg: 22px;
   --radius-md: 15px;
@@ -46,32 +46,32 @@
 }
 
 [data-theme="light"] {
-  --bg: #f3f1ec;
+  --bg: #eef3fa;
   --bg-elevated: #ffffff;
-  --bg-card: rgba(255, 255, 255, 0.86);
+  --bg-card: rgba(255, 255, 255, 0.88);
   --bg-card-hover: rgba(255, 255, 255, 0.98);
-  --bg-header: rgba(243, 241, 236, 0.8);
-  --border: rgba(20, 24, 34, 0.09);
-  --border-strong: rgba(168, 114, 38, 0.45);
+  --bg-header: rgba(238, 243, 250, 0.84);
+  --border: rgba(15, 34, 68, 0.11);
+  --border-strong: rgba(30, 74, 148, 0.42);
 
-  --text: #12161f;
-  --text-secondary: #4c5567;
-  --text-muted: #768092;
+  --text: #0d1d38;
+  --text-secondary: #3f5578;
+  --text-muted: #687fa3;
 
-  --accent: #a66f22;
-  --accent-bright: #8a5814;
-  --accent-soft: rgba(166, 111, 34, 0.11);
-  --accent-glow: rgba(166, 111, 34, 0.16);
+  --accent: #1d4e9e;
+  --accent-bright: #143b7a;
+  --accent-soft: rgba(29, 78, 158, 0.1);
+  --accent-glow: rgba(29, 78, 158, 0.15);
 
-  --tag-bg: rgba(18, 22, 31, 0.05);
-  --tag-border: rgba(18, 22, 31, 0.08);
+  --tag-bg: rgba(13, 29, 56, 0.055);
+  --tag-border: rgba(13, 29, 56, 0.1);
 
-  --watermark-fill: rgba(18, 22, 31, 0.036);
-  --watermark-stroke: rgba(18, 22, 31, 0.12);
-  --grid-line: rgba(18, 22, 31, 0.036);
+  --watermark-fill: rgba(13, 29, 56, 0.032);
+  --watermark-stroke: rgba(13, 29, 56, 0.11);
+  --grid-line: rgba(13, 29, 56, 0.04);
 
-  --shadow-card: 0 14px 36px -22px rgba(18, 22, 31, 0.18);
-  --shadow-card-hover: 0 26px 56px -22px rgba(18, 22, 31, 0.28);
+  --shadow-card: 0 14px 36px -22px rgba(13, 29, 56, 0.18);
+  --shadow-card-hover: 0 26px 56px -22px rgba(13, 29, 56, 0.28);
 }
 
 /* ---------- Base & Reset ---------- */
@@ -137,7 +137,7 @@ body.splash-active {
   left: 0;
   right: 0;
   height: 50.5%;
-  background: #080a0e;
+  background: #050d1b;
   transition: transform 0.56s var(--ease-shutter);
   will-change: transform;
 }
@@ -381,19 +381,19 @@ body.splash-active {
 }
 
 .bg-glow--a {
-  width: 520px;
-  height: 520px;
-  top: -190px;
-  right: -120px;
-  background: radial-gradient(circle, var(--accent-glow), transparent 70%);
+  width: 620px;
+  height: 620px;
+  top: -200px;
+  right: -110px;
+  background: radial-gradient(circle, rgba(46, 116, 232, 0.28), transparent 70%);
 }
 
 .bg-glow--b {
-  width: 460px;
-  height: 460px;
+  width: 560px;
+  height: 560px;
   bottom: -180px;
   left: -130px;
-  background: radial-gradient(circle, rgba(72, 128, 224, 0.14), transparent 70%);
+  background: radial-gradient(circle, rgba(24, 78, 176, 0.3), transparent 70%);
 }
 
 /* ==========================================================================
@@ -516,37 +516,6 @@ body.splash-active {
   padding-bottom: clamp(1.8rem, 3.2vw, 2.75rem);
 }
 
-.hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.36rem 0.8rem;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  color: var(--accent);
-  margin-bottom: 1.25rem;
-}
-
-.status-pulse {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #4ade80;
-  box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55);
-  animation: pulseRing 2.4s infinite;
-}
-
-@keyframes pulseRing {
-  0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.5); }
-  70% { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
-}
-
 .hero-headline-row {
   display: flex;
   align-items: flex-end;
@@ -625,7 +594,7 @@ body.splash-active {
 
 .filter-pill.is-active {
   background: var(--accent);
-  color: #0b0d11;
+  color: #071121;
 }
 
 [data-theme="light"] .filter-pill.is-active {
@@ -880,14 +849,14 @@ body.is-ready .app-card {
   z-index: 2;
   padding: 0.22rem 0.55rem;
   border-radius: var(--radius-pill);
-  background: rgba(11, 13, 17, 0.74);
+  background: rgba(7, 17, 33, 0.78);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(148, 188, 255, 0.22);
   font-family: var(--font-mono);
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.08em;
-  color: #f3f5f8;
+  color: #f0f5ff;
 }
 
 /* ---------- Card Body ---------- */
@@ -945,7 +914,7 @@ body.is-ready .app-card {
 .app-card:hover .card-arrow {
   background: var(--accent);
   border-color: var(--accent);
-  color: #0b0d11;
+  color: #071121;
   transform: translate(2px, -2px);
 }
 
@@ -1149,8 +1118,7 @@ body.is-ready .app-card {
   .splash-logo,
   .splash-sheen,
   .splash-bar-fill,
-  .splash-kicker,
-  .status-pulse {
+  .splash-kicker {
     animation: none !important;
   }
 

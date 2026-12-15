@@ -149,7 +149,7 @@
     const meta = document.querySelector('meta[name="theme-color"]');
     if (!meta) return;
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-    meta.setAttribute('content', isLight ? '#f3f1ec' : '#0b0d11');
+    meta.setAttribute('content', isLight ? '#eef3fa' : '#071121');
   }
 
   /* ---------- Fast, Stylish Splash Screen ---------- */
