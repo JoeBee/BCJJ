@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#0b0d11"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="11.5" fill="none" stroke="#e0b36a" stroke-opacity="0.45" stroke-width="1.5"/>
+  <!-- Stencil B + C monogram -->
+  <g fill="#e0b36a">
+    <!-- B left stem -->
+    <rect x="10" y="16" width="6" height="32" rx="1"/>
+    <!-- B top bowl -->
+    <path d="M19 16 h9 c4.5 0 7.5 2.5 7.5 6.8 c0 3.5-2.1 5.9-5.8 6.5 H19 v-4.5 h8 c1.7 0 2.8-.9 2.8-2.2 c0-1.4-1.1-2.1-2.8-2.1 h-8 Z"/>
+    <!-- B bottom bowl -->
+    <path d="M19 32.2 h10.2 c4.1 0 6.8 2.6 6.8 7 c0 5-3.4 8.8-9 8.8 H19 v-4.8 h7.8 c2.2 0 3.6-1.3 3.6-3.2 c0-2-1.4-3-3.6-3 H19 Z"/>
+    <!-- J hook accent -->
+    <rect x="44" y="16" width="10" height="5" rx="1"/>
+    <rect x="47" y="23.5" width="5.5" height="17" rx="1"/>
+    <path d="M44.5 42.5 c-.8 3.2-3.1 5.5-6.8 5.5 c-2.4 0-4.4-.8-5.7-2.2 l3.2-3.4 c.7.7 1.4 1.1 2.4 1.1 c1.6 0 2.6-1 2.9-2.8 Z"/>
+  </g>
+</svg>

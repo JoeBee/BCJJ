@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BCJJ.com — Application Portal</title>
+  <meta name="description" content="BCJJ.com — Central application portal showcasing web apps, AI tools, daily quizzes, and interactive projects by Joseph Beyer.">
+  <meta name="theme-color" content="#0b0d11">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="splash-active">
+  <!-- Reusable SVG Definitions: Precision Geometric Stencil Wordmark "BCJJ" -->
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="bcjj-gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f6e0b5"/>
+        <stop offset="48%" stop-color="#e0b36a"/>
+        <stop offset="100%" stop-color="#b8843c"/>
+      </linearGradient>
+
+      <linearGradient id="bcjj-sheen-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+        <stop offset="45%" stop-color="#fff8ea" stop-opacity="0.95"/>
+        <stop offset="55%" stop-color="#e0b36a" stop-opacity="0.85"/>
+        <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+      </linearGradient>
+
+      <!-- Custom Laser-Cut Industrial Stencil "BCJJ" Symbol -->
+      <symbol id="bcjj-stencil" viewBox="0 0 880 220">
+        <!-- LETTER B -->
+        <g class="stencil-letter stencil-b">
+          <!-- Left vertical bar -->
+          <rect x="20" y="14" width="44" height="192" rx="3"/>
+          <!-- Upper bowl (separated by vertical & horizontal stencil bridges) -->
+          <path d="M78 14 H146 C185 14 208 33 208 61 C208 84 191 100 165 103 H78 V68 H138 C153 68 162 62 162 52 C162 42 153 36 138 36 H78 Z"/>
+          <!-- Lower bowl -->
+          <path d="M78 117 H168 C198 117 216 135 216 162 C216 190 192 206 150 206 H78 V169 H142 C158 169 168 163 168 152 C168 141 158 136 142 136 H78 Z"/>
+        </g>
+
+        <!-- LETTER C -->
+        <g class="stencil-letter stencil-c">
+          <!-- Left vertical spine with chamfered ends -->
+          <path d="M250 48 C250 38 256 29 266 24 L294 52 V168 L266 196 C256 191 250 182 250 172 Z"/>
+          <!-- Top arch (separated by stencil bridge) -->
+          <path d="M308 14 H386 C418 14 438 33 442 64 H396 C393 52 384 48 370 48 H308 Z"/>
+          <!-- Bottom arch (separated by stencil bridge) -->
+          <path d="M308 172 H370 C384 172 393 168 396 156 H442 C438 187 418 206 386 206 H308 Z"/>
+        </g>
+
+        <!-- LETTER J #1 -->
+        <g class="stencil-letter stencil-j1">
+          <!-- Top stencil cap -->
+          <rect x="492" y="14" width="146" height="36" rx="3"/>
+          <!-- Right stem (separated from cap & lower hook) -->
+          <rect x="572" y="64" width="44" height="92" rx="3"/>
+          <!-- Bottom curved hook (separated by bridge) -->
+          <path d="M474 138 H518 V154 C518 166 527 173 541 173 C551 173 558 169 561 163 L594 185 C583 200 564 208 538 208 C498 208 474 185 474 150 Z"/>
+        </g>
+
+        <!-- LETTER J #2 -->
+        <g class="stencil-letter stencil-j2">
+          <!-- Top stencil cap -->
+          <rect x="692" y="14" width="146" height="36" rx="3"/>
+          <!-- Right stem -->
+          <rect x="772" y="64" width="44" height="92" rx="3"/>
+          <!-- Bottom curved hook -->
+          <path d="M674 138 H718 V154 C718 166 727 173 741 173 C751 173 758 169 761 163 L794 185 C783 200 764 208 738 208 C698 208 674 185 674 150 Z"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Stylish Fast Splash Screen -->
+  <div id="splash" class="splash" role="dialog" aria-label="BCJJ.com Welcome Intro" aria-modal="true">
+    <div class="splash-shutter splash-shutter--top" aria-hidden="true"></div>
+    <div class="splash-shutter splash-shutter--bottom" aria-hidden="true"></div>
+    <div class="splash-grid" aria-hidden="true"></div>
+
+    <div class="splash-stage">
+      <div class="splash-kicker">
+        <span class="splash-dot"></span>
+        <span>PORTAL // BCJJ.COM</span>
+      </div>
+
+      <div class="splash-logo-wrap">
+        <svg class="splash-logo" viewBox="0 0 880 220" aria-label="BCJJ">
+          <use href="#bcjj-stencil" fill="url(#bcjj-gold-grad)"/>
+        </svg>
+        <div class="splash-sheen" aria-hidden="true"></div>
+      </div>
+
+      <div class="splash-bar" aria-hidden="true">
+        <div class="splash-bar-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Monumental Background Stencil Watermark -->
+  <div class="watermark-layer" aria-hidden="true">
+    <div class="watermark-inner" id="watermarkInner">
+      <svg class="watermark-svg" viewBox="0 0 880 220" preserveAspectRatio="xMidYMid meet">
+        <use href="#bcjj-stencil" class="watermark-fill"/>
+        <use href="#bcjj-stencil" class="watermark-stroke"/>
+      </svg>
+      <div class="watermark-sub">BCJJ.COM</div>
+    </div>
+  </div>
+
+  <!-- Subtle Ambient Architectural Background -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--a" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow--b" aria-hidden="true"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="BCJJ.com Home">
+        <svg class="brand-stencil" viewBox="0 0 880 220" aria-hidden="true">
+          <use href="#bcjj-stencil" fill="currentColor"/>
+        </svg>
+        <span class="brand-tld">.com</span>
+      </a>
+
+      <div class="header-actions">
+        <a
+          href="https://www.linkedin.com/in/joseph-beyer-6148171/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="header-link"
+        >
+          <span>LinkedIn</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17L17 7"/>
+            <path d="M8 7h9v9"/>
+          </svg>
+        </a>
+
+        <button
+          id="themeToggle"
+          class="icon-btn"
+          type="button"
+          aria-label="Toggle light and dark theme"
+          title="Switch theme"
+        >
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="top" class="site-main">
+    <section class="hero container">
+      <div class="hero-eyebrow">
+        <span class="status-pulse" aria-hidden="true"></span>
+        <span>APPLICATION PORTAL &middot; 7 LIVE PROJECTS</span>
+      </div>
+
+      <div class="hero-headline-row">
+        <div class="hero-title-group">
+          <h1 class="hero-title">
+            <span class="stencil-inline">BCJJ</span><span class="hero-dot">.com</span>
+          </h1>
+          <p class="hero-subtitle">
+            A curated hub for Joseph Beyer's web applications — spanning applied AI, maritime software, daily trivia quizzes, music, and interactive PWAs.
+          </p>
+        </div>
+
+        <div class="hero-controls">
+          <nav class="filter-bar" aria-label="Filter applications by category" id="filterBar">
+            <button class="filter-pill is-active" type="button" data-filter="all">
+              All <span class="pill-count">7</span>
+            </button>
+            <button class="filter-pill" type="button" data-filter="work">
+              AI &amp; Work
+            </button>
+            <button class="filter-pill" type="button" data-filter="quizzes">
+              Daily Quizzes
+            </button>
+            <button class="filter-pill" type="button" data-filter="creative">
+              Creative &amp; Life
+            </button>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <section class="portal container" aria-label="Featured Applications">
+      <div id="appGrid" class="app-grid">
+        <!-- Rendered by app.js -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <span class="footer-mark">BCJJ.COM</span>
+        <span class="footer-sep" aria-hidden="true">/</span>
+        <span class="footer-copy">Built with plain HTML, CSS &amp; JavaScript</span>
+      </div>
+
+      <div class="footer-right">
+        <button id="replaySplash" class="footer-action" type="button">
+          Replay Intro
+        </button>
+        <a
+          href="https://www.linkedin.com/in/joseph-beyer-6148171/details/featured/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="footer-action"
+        >
+          LinkedIn Featured &nearr;
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
