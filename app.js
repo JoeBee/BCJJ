@@ -249,12 +249,10 @@
       card.style.setProperty('--delay', `${idx * 55}ms`);
       card.setAttribute('aria-label', `${app.title} — ${app.subtitle} (opens in new tab)`);
 
-      const numberBadge = String(APPLICATIONS.indexOf(app) + 1).padStart(2, '0');
       const tagsMarkup = app.tags.map((t) => `<span class="tag">${t}</span>`).join('');
 
       card.innerHTML = `
         <div class="card-media ${app.mediaClass}">
-          <span class="card-index">${numberBadge}</span>
           <img src="${app.icon}" alt="${app.iconAlt}" loading="${idx < 3 ? 'eager' : 'lazy'}" decoding="async">
         </div>
         <div class="card-body">
