@@ -120,7 +120,7 @@ body.splash-active {
 }
 
 /* ==========================================================================
-   SPLASH SCREEN — Fast & Stylish Architectural Stencil Reveal
+   SPLASH SCREEN — Deep Navy & Waving Rainbow Gradient Dissolve
    ========================================================================== */
 .splash {
   position: fixed;
@@ -128,42 +128,61 @@ body.splash-active {
   z-index: 1000;
   display: grid;
   place-items: center;
+  overflow: hidden;
   cursor: pointer;
   user-select: none;
+  background: #061022;
 }
 
-.splash-shutter {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 50.5%;
-  background: #081833;
-  transition: transform 0.56s var(--ease-shutter);
-  will-change: transform;
+.splash.is-canvas-ready {
+  background: transparent;
 }
 
-.splash-shutter--top {
-  top: 0;
-  background: linear-gradient(180deg, #0c234a 0%, #071630 100%);
-  border-bottom: 1px solid rgba(110, 178, 255, 0.28);
-}
-
-.splash-shutter--bottom {
-  bottom: 0;
-  background: linear-gradient(180deg, #071630 0%, #0c234a 100%);
-  border-top: 1px solid rgba(110, 178, 255, 0.28);
-}
-
-.splash-grid {
+.splash-wave-canvas {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(circle at 50% 50%, rgba(56, 130, 246, 0.24) 0%, transparent 58%),
-    linear-gradient(to right, rgba(130, 185, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(130, 185, 255, 0.06) 1px, transparent 1px);
-  background-size: 100% 100%, 56px 56px, 56px 56px;
+  width: 100%;
+  height: 100%;
+  display: block;
   pointer-events: none;
-  transition: opacity 0.32s ease;
+  z-index: 0;
+}
+
+/* Gallery geometric framing arcs & registration lines */
+.splash-ornament {
+  position: absolute;
+  width: min(92vw, 1040px);
+  height: auto;
+  pointer-events: none;
+  z-index: 1;
+  transition: transform 1.45s cubic-bezier(0.25, 0.1, 0.25, 1), opacity 1.35s ease;
+}
+
+.art-ring,
+.art-rule {
+  fill: none;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+.art-ring--outer {
+  stroke: rgba(147, 197, 253, 0.18);
+  stroke-width: 1.1;
+  transform-origin: 500px 280px;
+  animation: drawStroke 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.06s forwards;
+}
+
+.art-ring--inner {
+  stroke: rgba(244, 114, 182, 0.2);
+  stroke-width: 0.95;
+  transform-origin: 500px 280px;
+  animation: drawStroke 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
+}
+
+.art-rule {
+  stroke: rgba(147, 197, 253, 0.26);
+  stroke-width: 1;
+  animation: drawStroke 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.24s forwards;
 }
 
 .splash-stage {
@@ -172,139 +191,138 @@ body.splash-active {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.15rem;
-  width: min(760px, 86vw);
-  transition: transform 0.45s var(--ease-expo), opacity 0.35s ease;
+  gap: 1.5rem;
+  width: min(740px, 84vw);
+  transition:
+    transform 1.45s cubic-bezier(0.25, 0.1, 0.25, 1),
+    opacity 1.35s ease,
+    filter 1.35s ease;
 }
 
-.splash-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.28em;
-  color: rgba(243, 245, 248, 0.7);
-  opacity: 0;
-  transform: translateY(8px);
-  animation: splashFadeUp 0.38s var(--ease-expo) 0.06s forwards;
-}
-
-.splash-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #60a5fa;
-  box-shadow: 0 0 12px rgba(96, 165, 250, 0.9);
-}
-
-.splash-logo-wrap {
+.splash-art-wrap {
   position: relative;
   width: 100%;
-  overflow: hidden;
-  padding: 0.4rem 0;
-  mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+}
+
+/* Offset risograph ghost echo behind the primary stencil */
+.splash-ghost {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(16px, 12px) scale(1.015);
+  animation: ghostDrift 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
 }
 
 .splash-logo {
+  position: relative;
   display: block;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 18px 42px rgba(59, 130, 246, 0.34));
-  clip-path: inset(0 100% 0 0);
-  animation: stencilWipe 0.52s var(--ease-expo) 0.1s forwards;
+  overflow: visible;
+  filter: drop-shadow(0 18px 42px rgba(8, 22, 52, 0.72));
 }
 
-.splash-sheen {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    112deg,
-    transparent 35%,
-    rgba(232, 244, 255, 0.34) 49%,
-    rgba(96, 165, 250, 0.22) 54%,
-    transparent 66%
-  );
-  transform: translateX(-115%);
-  animation: sheenSweep 0.65s var(--ease-expo) 0.32s forwards;
-  pointer-events: none;
-  mix-blend-mode: screen;
+/* Silkscreen ink fill blooms smoothly after strokes trace */
+.art-fill-group {
+  opacity: 0;
+  clip-path: inset(100% 0 0 0);
+  animation: inkFlood 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.45s forwards;
 }
 
-.splash-bar {
-  width: min(260px, 60vw);
-  height: 2px;
-  background: rgba(148, 196, 255, 0.18);
-  border-radius: 2px;
-  overflow: hidden;
+/* Staggered calligraphic outline draw for each stencil letter */
+.art-letter path,
+.art-letter rect {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: drawStroke 0.85s cubic-bezier(0.25, 1, 0.35, 1) forwards;
 }
 
-.splash-bar-fill {
-  height: 100%;
-  width: 100%;
-  background: linear-gradient(90deg, #2563eb, #93c5fd, #60a5fa);
-  transform-origin: left center;
-  transform: scaleX(0);
-  animation: splashProgress 0.88s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+.art-letter--1 path,
+.art-letter--1 rect { animation-delay: 0.05s; }
+.art-letter--2 path,
+.art-letter--2 rect { animation-delay: 0.16s; }
+.art-letter--3 path,
+.art-letter--3 rect { animation-delay: 0.28s; }
+.art-letter--4 path,
+.art-letter--4 rect { animation-delay: 0.4s; }
+
+/* Minimal Gallery Signature Below Wordmark */
+.splash-signature {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: signatureReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.55s forwards;
 }
 
-/* Exit state: fast, snappy split-shutter + stencil dissolve */
+.splash-signature-line {
+  width: clamp(32px, 6vw, 68px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(167, 139, 250, 0.7), rgba(56, 189, 248, 0.7), transparent);
+}
+
+.splash-signature-text {
+  font-family: var(--font-display);
+  font-size: clamp(0.76rem, 1.3vw, 0.92rem);
+  font-weight: 600;
+  letter-spacing: 0.52em;
+  text-indent: 0.52em;
+  color: rgba(232, 242, 255, 0.86);
+}
+
+/* Exit state: artwork & rings dissolve cleanly in sync with the canvas rainbow wave */
 .splash.is-leaving {
   pointer-events: none;
 }
 
+.splash.is-leaving .splash-ornament {
+  opacity: 0;
+  transform: scale(1.05);
+}
+
 .splash.is-leaving .splash-stage {
   opacity: 0;
-  transform: scale(1.07);
-}
-
-.splash.is-leaving .splash-grid {
-  opacity: 0;
-}
-
-.splash.is-leaving .splash-shutter--top {
-  transform: translateY(-102%);
-}
-
-.splash.is-leaving .splash-shutter--bottom {
-  transform: translateY(102%);
+  transform: scale(1.025);
+  filter: blur(6px);
 }
 
 .splash.is-hidden {
   display: none;
 }
 
-@keyframes stencilWipe {
-  from {
-    clip-path: inset(0 100% 0 0);
-    transform: translateX(-14px);
-  }
+@keyframes drawStroke {
   to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes inkFlood {
+  0% {
+    opacity: 0.15;
+    clip-path: inset(100% 0 0 0);
+  }
+  100% {
+    opacity: 1;
     clip-path: inset(0 0 0 0);
-    transform: translateX(0);
   }
 }
 
-@keyframes sheenSweep {
+@keyframes ghostDrift {
   from {
-    transform: translateX(-115%);
+    opacity: 0;
+    transform: translate(18px, 14px) scale(1.02);
   }
   to {
-    transform: translateX(125%);
+    opacity: 0.78;
+    transform: translate(7px, 6px) scale(1);
   }
 }
 
-@keyframes splashProgress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-@keyframes splashFadeUp {
+@keyframes signatureReveal {
   to {
     opacity: 1;
     transform: translateY(0);
@@ -473,6 +491,24 @@ body.splash-active {
   color: var(--accent-bright);
 }
 
+.install-btn {
+  font-family: var(--font-sans);
+  cursor: pointer;
+  border-color: rgba(96, 165, 250, 0.35);
+  background: rgba(59, 130, 246, 0.16);
+  color: #dbeafe;
+}
+
+.install-btn:hover {
+  border-color: rgba(147, 197, 253, 0.65);
+  background: rgba(59, 130, 246, 0.28);
+  color: #ffffff;
+}
+
+.install-btn[hidden] {
+  display: none;
+}
+
 .icon-btn {
   width: 38px;
   height: 38px;
@@ -603,18 +639,6 @@ body.splash-active {
   color: #ffffff;
 }
 
-.pill-count {
-  display: inline-grid;
-  place-items: center;
-  min-width: 19px;
-  height: 19px;
-  padding: 0 5px;
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  background: rgba(0, 0, 0, 0.18);
-}
-
 /* ==========================================================================
    BENTO APPLICATION GRID (6-Column Desktop -> 2+3+2 = 7 Cards, Zero Orphans)
    ========================================================================== */
@@ -674,19 +698,6 @@ body.splash-active {
     border-color 0.28s ease,
     background-color 0.28s ease,
     box-shadow 0.34s var(--ease-expo);
-  opacity: 0;
-  transform: translateY(18px);
-}
-
-body.is-ready .app-card {
-  animation: cardReveal 0.6s var(--ease-expo) var(--delay, 0ms) forwards;
-}
-
-@keyframes cardReveal {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 /* Interactive cursor spotlight halo */
@@ -1099,35 +1110,35 @@ body.is-ready .app-card {
    REDUCED MOTION SUPPORT
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  .splash-logo,
-  .splash-sheen,
-  .splash-bar-fill,
-  .splash-kicker {
+  .art-ring,
+  .art-rule,
+  .splash-ghost,
+  .art-fill-group,
+  .art-letter path,
+  .art-letter rect,
+  .splash-signature {
     animation: none !important;
   }
 
-  .splash-logo {
+  .art-fill-group,
+  .splash-signature {
+    opacity: 1;
     clip-path: none;
-  }
-
-  .splash-kicker {
-    opacity: 1;
     transform: none;
   }
 
-  .splash-shutter {
-    transition: opacity 0.25s ease;
+  .art-ring,
+  .art-rule,
+  .art-letter path,
+  .art-letter rect {
+    stroke-dashoffset: 0;
   }
 
-  .splash.is-leaving .splash-shutter--top,
-  .splash.is-leaving .splash-shutter--bottom {
-    transform: none;
+  .splash {
+    transition: opacity 0.35s ease;
+  }
+
+  .splash.is-leaving {
     opacity: 0;
-  }
-
-  .app-card {
-    opacity: 1;
-    transform: none;
-    animation: none !important;
   }
 }

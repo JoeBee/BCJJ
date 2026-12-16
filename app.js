@@ -49,7 +49,7 @@
       icon: 'assets/icons/jason-pratt-music.png',
       iconAlt: 'Jason Pratt performing live on guitar',
       mediaClass: 'card-media--stage',
-      category: 'creative',
+      category: 'work',
       featured: false,
       description:
         'Official site for Boston & Westford musician Jason Pratt featuring upcoming shows, live YouTube performances, hosted MP3 audio samples, booking info, and offline PWA support.',
@@ -120,12 +120,16 @@
   const appGrid = document.getElementById('appGrid');
   const filterBar = document.getElementById('filterBar');
   const splashEl = document.getElementById('splash');
+  const splashCanvas = document.getElementById('splashWaveCanvas');
   const replaySplashBtn = document.getElementById('replaySplash');
   const themeToggleBtn = document.getElementById('themeToggle');
+  const installAppBtn = document.getElementById('installAppBtn');
   const watermarkInner = document.getElementById('watermarkInner');
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let splashTimers = [];
+  let splashRafId = null;
+  let splashDissolveStart = null;
   let activeFilter = 'all';
 
   /* ---------- Theme Management ---------- */
@@ -152,24 +156,236 @@
     meta.setAttribute('content', isLight ? '#eef3fa' : '#071121');
   }
 
-  /* ---------- Fast, Stylish Splash Screen ---------- */
+  /* ---------- Deep-Navy Rainbow Wave Dissolve Splash Screen ---------- */
   function clearSplashTimers() {
     splashTimers.forEach((id) => window.clearTimeout(id));
     splashTimers = [];
+    if (splashRafId !== null) {
+      window.cancelAnimationFrame(splashRafId);
+      splashRafId = null;
+    }
+  }
+
+  function startSplashCanvas(dissolveDurationMs) {
+    if (!splashCanvas || prefersReducedMotion) return;
+
+    const ctx = splashCanvas.getContext('2d');
+    if (!ctx) return;
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      splashCanvas.width = Math.max(1, Math.floor(w * dpr));
+      splashCanvas.height = Math.max(1, Math.floor(h * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    resize();
+    splashEl.classList.add('is-canvas-ready');
+
+    const startTime = performance.now();
+
+    // Rich rainbow spectrum tuned to glow against deep midnight navy
+    const rainbowStops = [
+      [0.0, 'rgba(244, 63, 94, 0.52)'],    // coral rose
+      [0.18, 'rgba(251, 146, 60, 0.48)'],  // warm amber
+      [0.36, 'rgba(250, 204, 21, 0.44)'],  // gold
+      [0.54, 'rgba(52, 211, 153, 0.46)'],  // emerald
+      [0.72, 'rgba(56, 189, 248, 0.52)'],  // cyan
+      [0.88, 'rgba(129, 140, 248, 0.52)'], // indigo
+      [1.0, 'rgba(192, 132, 252, 0.50)']   // violet
+    ];
+
+    const renderFrame = (now) => {
+      if (!splashEl || splashEl.classList.contains('is-hidden')) {
+        splashRafId = null;
+        return;
+      }
+
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      if (splashCanvas.width < Math.floor(w) || splashCanvas.height < Math.floor(h)) {
+        resize();
+      }
+
+      const elapsed = (now - startTime) / 1000;
+      let dissolveP = 0;
+      if (splashDissolveStart !== null) {
+        dissolveP = Math.min(1, Math.max(0, (now - splashDissolveStart) / dissolveDurationMs));
+      }
+      // Smooth ease-in-out cubic for the wave dissolve
+      const easeP =
+        dissolveP < 0.5
+          ? 4 * dissolveP * dissolveP * dissolveP
+          : 1 - Math.pow(-2 * dissolveP + 2, 3) / 2;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. Deep midnight-navy base matching the home screen (#071121)
+      ctx.globalCompositeOperation = 'source-over';
+      const baseGrad = ctx.createLinearGradient(0, 0, w, h);
+      baseGrad.addColorStop(0, '#040a17');
+      baseGrad.addColorStop(0.5, '#071226');
+      baseGrad.addColorStop(1, '#040b18');
+      ctx.fillStyle = baseGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // 2. Layered undulating rainbow aurora ribbons flowing horizontally across deep navy
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const ribbonCount = 3;
+      for (let r = 0; r < ribbonCount; r++) {
+        const yBase = h * (0.28 + r * 0.22);
+        const amp = h * (0.065 + r * 0.018);
+        const speed = 1.65 + r * 0.35;
+        const phase = elapsed * speed + r * 2.1;
+        const thickness = h * (0.2 + r * 0.04);
+
+        const grad = ctx.createLinearGradient(
+          -w * 0.2 + Math.sin(elapsed * 0.9 + r) * w * 0.18,
+          yBase - thickness,
+          w * 1.2 + Math.cos(elapsed * 0.8 + r) * w * 0.15,
+          yBase + thickness
+        );
+        rainbowStops.forEach(([pos, col]) => grad.addColorStop(pos, col));
+
+        ctx.beginPath();
+        const steps = 28;
+        for (let i = 0; i <= steps; i++) {
+          const x = (i / steps) * w;
+          const nx = (i / steps) * Math.PI * 2.2;
+          const y =
+            yBase +
+            Math.sin(nx + phase) * amp +
+            Math.cos(nx * 0.55 - phase * 0.7) * (amp * 0.45);
+          if (i === 0) ctx.moveTo(x, y - thickness * 0.5);
+          else ctx.lineTo(x, y - thickness * 0.5);
+        }
+        for (let i = steps; i >= 0; i--) {
+          const x = (i / steps) * w;
+          const nx = (i / steps) * Math.PI * 2.2;
+          const y =
+            yBase +
+            Math.sin(nx + phase) * amp +
+            Math.cos(nx * 0.55 - phase * 0.7) * (amp * 0.45);
+          ctx.lineTo(x, y + thickness * 0.5);
+        }
+        ctx.closePath();
+        ctx.filter = 'blur(42px)';
+        ctx.globalAlpha = (0.42 - r * 0.06) * (1 - easeP * 0.35);
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 3. During dissolve: waving rainbow frontier sweeps left-to-right, erasing the splash into the live main page
+      if (dissolveP > 0) {
+        const waveFrontX = -w * 0.22 + easeP * (w * 1.52);
+        const feather = w * 0.36;
+        const waveAmp = Math.min(72, w * 0.06);
+
+        // Erase dissolved region (left of the waving frontier) smoothly with soft feathered edge
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-out';
+        const eraseGrad = ctx.createLinearGradient(
+          waveFrontX - feather,
+          0,
+          waveFrontX + feather * 0.45,
+          0
+        );
+        eraseGrad.addColorStop(0, 'rgba(0, 0, 0, 1)');
+        eraseGrad.addColorStop(0.55, 'rgba(0, 0, 0, 0.85)');
+        eraseGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.3, -20);
+        const vSteps = 26;
+        for (let i = 0; i <= vSteps; i++) {
+          const y = (i / vSteps) * (h + 40) - 20;
+          const ny = (i / vSteps) * Math.PI * 2.6;
+          const x =
+            waveFrontX +
+            Math.sin(ny + elapsed * 3.8) * waveAmp +
+            Math.cos(ny * 0.6 - elapsed * 2.4) * (waveAmp * 0.4);
+          ctx.lineTo(x + feather * 0.45, y);
+        }
+        ctx.lineTo(-w * 0.3, h + 20);
+        ctx.closePath();
+        ctx.fillStyle = eraseGrad;
+        ctx.fill();
+
+        // Final global dissolve fade so zero residual tint remains at the end
+        if (easeP > 0.65) {
+          const tailAlpha = (easeP - 0.65) / 0.35;
+          ctx.fillStyle = `rgba(0, 0, 0, ${tailAlpha})`;
+          ctx.fillRect(0, 0, w, h);
+        }
+        ctx.restore();
+
+        // Luminous glowing rainbow wave crest shimmering along the dissolving frontier
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const crestFade = Math.sin(Math.min(1, easeP) * Math.PI);
+        const crestGrad = ctx.createLinearGradient(0, 0, 0, h);
+        crestGrad.addColorStop(0.0, 'rgba(244, 63, 94, 0.72)');
+        crestGrad.addColorStop(0.2, 'rgba(251, 146, 60, 0.72)');
+        crestGrad.addColorStop(0.4, 'rgba(250, 204, 21, 0.68)');
+        crestGrad.addColorStop(0.6, 'rgba(52, 211, 153, 0.72)');
+        crestGrad.addColorStop(0.8, 'rgba(56, 189, 248, 0.76)');
+        crestGrad.addColorStop(1.0, 'rgba(167, 139, 250, 0.76)');
+
+        ctx.beginPath();
+        for (let i = 0; i <= vSteps; i++) {
+          const y = (i / vSteps) * (h + 40) - 20;
+          const ny = (i / vSteps) * Math.PI * 2.6;
+          const x =
+            waveFrontX +
+            Math.sin(ny + elapsed * 3.8) * waveAmp +
+            Math.cos(ny * 0.6 - elapsed * 2.4) * (waveAmp * 0.4);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = crestGrad;
+        ctx.lineWidth = Math.max(42, w * 0.055);
+        ctx.lineCap = 'round';
+        ctx.filter = 'blur(26px)';
+        ctx.globalAlpha = 0.65 * crestFade;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (dissolveP < 1) {
+        splashRafId = window.requestAnimationFrame(renderFrame);
+      } else {
+        ctx.clearRect(0, 0, w, h);
+        splashRafId = null;
+      }
+    };
+
+    splashRafId = window.requestAnimationFrame(renderFrame);
   }
 
   function dismissSplash() {
     if (!splashEl || splashEl.classList.contains('is-leaving') || splashEl.classList.contains('is-hidden')) {
       return;
     }
-    clearSplashTimers();
+    // Clear scheduled auto-dismiss timer, keep canvas RAF running for the wave dissolve
+    splashTimers.forEach((id) => window.clearTimeout(id));
+    splashTimers = [];
+
+    splashDissolveStart = performance.now();
     splashEl.classList.add('is-leaving');
     document.body.classList.remove('splash-active');
     document.body.classList.add('is-ready');
 
-    const hideDelay = prefersReducedMotion ? 260 : 580;
+    const hideDelay = prefersReducedMotion ? 360 : 1750;
     splashTimers.push(
       window.setTimeout(() => {
+        if (splashRafId !== null) {
+          window.cancelAnimationFrame(splashRafId);
+          splashRafId = null;
+        }
         splashEl.classList.add('is-hidden');
       }, hideDelay)
     );
@@ -183,19 +399,25 @@
     }
 
     clearSplashTimers();
+    splashDissolveStart = null;
     splashEl.classList.remove('is-leaving', 'is-hidden');
     document.body.classList.add('splash-active');
 
-    // Restart CSS animations cleanly when replaying
-    const animatedEls = splashEl.querySelectorAll('.splash-logo, .splash-sheen, .splash-bar-fill, .splash-kicker');
+    // Restart SVG animations cleanly when replaying
+    const animatedEls = splashEl.querySelectorAll(
+      '.art-ring, .art-rule, .splash-ghost, .art-fill-group, .art-letter path, .art-letter rect, .splash-signature'
+    );
     animatedEls.forEach((el) => {
       el.style.animation = 'none';
-      void el.offsetWidth; // trigger reflow
+      void el.getBoundingClientRect();
       el.style.animation = '';
     });
 
-    // Quick, crisp hold (~0.98s) before stylish split-shutter reveal
-    const displayDuration = prefersReducedMotion ? 320 : 980;
+    const dissolveDuration = 1650;
+    startSplashCanvas(dissolveDuration);
+
+    // Hold ~1.55s while BCJJ draws over deep navy & rainbow waves, then sweep-dissolve into main portal
+    const displayDuration = prefersReducedMotion ? 400 : 1550;
     splashTimers.push(window.setTimeout(dismissSplash, displayDuration));
   }
 
@@ -323,10 +545,46 @@
     window.addEventListener('scroll', onScroll, { passive: true });
   }
 
+  /* ---------- PWA Service Worker & Install Prompt ---------- */
+  function initPWA() {
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    if (!installAppBtn) return;
+
+    let deferredPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredPrompt = event;
+      installAppBtn.hidden = false;
+    });
+
+    installAppBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      try {
+        await deferredPrompt.userChoice;
+      } finally {
+        deferredPrompt = null;
+        installAppBtn.hidden = true;
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      installAppBtn.hidden = true;
+    });
+  }
+
   /* ---------- Boot ---------- */
   initTheme();
   renderApps(activeFilter);
   initFilters();
   initWatermarkParallax();
   initSplash();
+  initPWA();
 })();
