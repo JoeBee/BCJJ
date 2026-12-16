@@ -17,7 +17,21 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=13">
+
+  <!-- Google Analytics (GA4) for BCJJ.com (Firebase Project: bcjj-portal / Account: BCJJ) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-MTY1YGSY4Y"></script>
+  <script>
+    window.BCJJ_GA_MEASUREMENT_ID = 'G-MTY1YGSY4Y';
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    window.gtag = gtag;
+    gtag('js', new Date());
+    gtag('config', 'G-MTY1YGSY4Y', {
+      app_name: 'BCJJ.com',
+      send_page_view: true
+    });
+  </script>
 </head>
 <body class="splash-active">
   <!-- Reusable SVG Definitions: Precision Geometric Stencil Wordmark "BCJJ" -->
@@ -198,6 +212,10 @@
           <span>Install</span>
         </button>
 
+        <a href="#contact" class="header-link">
+          <span>Contact</span>
+        </a>
+
         <a
           href="https://www.linkedin.com/in/joseph-beyer-6148171/"
           target="_blank"
@@ -267,6 +285,76 @@
         <!-- Rendered by app.js -->
       </div>
     </section>
+
+    <!-- BCJJ.com Contact Section -->
+    <section id="contact" class="contact-section container" aria-labelledby="bcjj-contact-heading">
+      <div class="contact-card">
+        <div class="contact-intro">
+          <p class="contact-kicker">BCJJ.COM // DIRECT MESSAGE</p>
+          <h2 id="bcjj-contact-heading" class="contact-heading">Get in Touch</h2>
+          <p class="contact-copy">
+            Have a question, idea, or feedback about one of the apps on BCJJ.com? Send a note directly below.
+          </p>
+        </div>
+
+        <form id="bcjj-contact-form" class="contact-form" novalidate>
+          <!-- Traceability & spam-protection fields for BCJJ.com -->
+          <input type="hidden" name="app" value="BCJJ.com">
+          <input type="hidden" name="source" value="BCJJ.com Contact Form">
+          <input type="hidden" id="bcjj-contact-prefixed-subject" name="_subject" value="[BCJJ.com] Contact Message">
+          <input type="text" name="_gotcha" class="contact-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+          <div class="contact-row">
+            <div class="form-field">
+              <label for="bcjj-contact-email">Email</label>
+              <input
+                id="bcjj-contact-email"
+                name="email"
+                type="email"
+                required
+                autocomplete="email"
+                placeholder="you@example.com"
+              >
+            </div>
+
+            <div class="form-field">
+              <label for="bcjj-contact-subject">Subject</label>
+              <input
+                id="bcjj-contact-subject"
+                name="subject"
+                type="text"
+                required
+                maxlength="140"
+                placeholder="Question about BCJJ.com"
+              >
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="bcjj-contact-comments">Comments</label>
+            <textarea
+              id="bcjj-contact-comments"
+              name="comments"
+              rows="4"
+              required
+              maxlength="2000"
+              placeholder="Write your message here..."
+            ></textarea>
+          </div>
+
+          <div class="contact-actions">
+            <button id="bcjj-contact-submit" class="contact-submit-btn" type="submit">
+              <span>Send Message</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 2L11 13"/>
+                <path d="M22 2l-7 20-4-9-9-4 20-7z"/>
+              </svg>
+            </button>
+            <p id="bcjj-contact-status" class="contact-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </div>
+    </section>
   </main>
 
   <!-- Footer -->
@@ -277,6 +365,9 @@
       </div>
 
       <div class="footer-right">
+        <a href="stats/" class="footer-action">
+          Stats
+        </a>
         <button id="replaySplash" class="footer-action" type="button">
           Replay Intro
         </button>
@@ -292,6 +383,7 @@
     </div>
   </footer>
 
-  <script src="app.js?v=9" defer></script>
+  <script type="module" src="firebase-contact.js?v=13"></script>
+  <script src="app.js?v=13" defer></script>
 </body>
 </html>

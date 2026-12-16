@@ -1,0 +1,74 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Write-only public intake for the BCJJ.com Contact Form (read via Firebase Console only)
+    match /bcjj_contact_messages/{messageId} {
+      allow create: if request.resource.data.keys().hasOnly([
+          'app',
+          'source',
+          'email',
+          'subject',
+          'traced_subject',
+          'comments',
+          'page_url',
+          'created_at'
+        ])
+        && request.resource.data.app == 'BCJJ.com'
+        && request.resource.data.source == 'BCJJ.com Contact Form'
+        && request.resource.data.email is string
+        && request.resource.data.email.size() >= 5
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && request.resource.data.subject is string
+        && request.resource.data.subject.size() >= 1
+        && request.resource.data.subject.size() <= 200
+        && request.resource.data.traced_subject is string
+        && request.resource.data.traced_subject.size() >= 1
+        && request.resource.data.traced_subject.size() <= 240
+        && request.resource.data.comments is string
+        && request.resource.data.comments.size() >= 1
+        && request.resource.data.comments.size() <= 3000
+        && request.resource.data.page_url is string
+        && request.resource.data.page_url.size() <= 500
+        && request.resource.data.created_at == request.time;
+
+      allow read, update, delete: if false;
+    }
+
+    // Anonymous aggregate counters powering BCJJ.com/stats (zero PII stored)
+    match /bcjj_stats/summary {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly([
+          'total_views',
+          'total_app_clicks',
+          'total_contacts',
+          'app_clicks',
+          'filter_clicks',
+          'updated_at'
+        ])
+        && request.resource.data.updated_at == request.time;
+      allow delete: if false;
+    }
+
+    match /bcjj_stats_daily/{dayId} {
+      allow read: if true;
+      allow create, update: if dayId.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && request.resource.data.keys().hasOnly([
+          'date',
+          'views',
+          'app_clicks',
+          'contacts',
+          'updated_at'
+        ])
+        && request.resource.data.date == dayId
+        && request.resource.data.updated_at == request.time;
+      allow delete: if false;
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -6,6 +6,24 @@
   'use strict';
 
   /**
+   * BCJJ.com Portal Configuration
+   * Backed by Firebase Spark (free tier):
+   *  - Project: BCJJ (bcjj-portal)
+   *  - Contact Form: Cloud Firestore collection `bcjj_contact_messages` (via firebase-contact.js)
+   *  - Analytics: Google Analytics 4 (`G-MTY1YGSY4Y`)
+   */
+  const BCJJ_CONFIG = {
+    appName: 'BCJJ.com',
+    firebaseProjectId: 'bcjj-portal',
+    gaMeasurementId: 'G-MTY1YGSY4Y'
+  };
+
+  function trackBcjjEvent(eventName, params) {
+    if (typeof window.gtag !== 'function') return;
+    window.gtag('event', eventName, Object.assign({ app_name: BCJJ_CONFIG.appName }, params || {}));
+  }
+
+  /**
    * Applications synced from Joseph Beyer's LinkedIn Featured section,
    * using local copies of the exact LinkedIn Featured icons.
    */
@@ -54,6 +72,21 @@
       description:
         'Official site for Boston & Westford musician Jason Pratt featuring upcoming shows, live YouTube performances, hosted MP3 audio samples, booking info, and offline PWA support.',
       tags: ['Vanilla JS', 'Audio & Video', 'PWA']
+    },
+    {
+      id: 'starry-fables',
+      title: 'Starry Fables',
+      subtitle: 'Live Night Sky & Constellation Stories PWA',
+      url: 'https://joebee.github.io/StarryFables/',
+      hostLabel: 'joebee.github.io/StarryFables',
+      icon: 'assets/icons/starry-fables.png',
+      iconAlt: 'Starry Fables crescent moon and golden constellations over a lake',
+      mediaClass: 'card-media--starry',
+      category: 'quizzes',
+      featured: false,
+      description:
+        'All-ages offline astronomy PWA that computes real-time star positions via phone compass and GPS, reveals all 88 official IAU constellations with one tap, and narrates ancient sky fables via Web Speech with red night-vision mode and optional AR camera overlay.',
+      tags: ['Vanilla JS', '88 Constellations', 'Offline PWA']
     },
     {
       id: 'spirit-animal-detector',
@@ -146,6 +179,7 @@
       document.documentElement.setAttribute('data-theme', next);
       localStorage.setItem('bcjj-theme', next);
       updateMetaThemeColor();
+      trackBcjjEvent('bcjj_theme_toggle', { theme: next });
     });
   }
 
@@ -493,6 +527,18 @@
         </div>
       `;
 
+      card.addEventListener('click', () => {
+        trackBcjjEvent('bcjj_app_click', {
+          app_id: app.id,
+          app_title: app.title,
+          app_category: app.category,
+          destination_url: app.url
+        });
+        if (window.BCJJFirebase && typeof window.BCJJFirebase.recordAppClick === 'function') {
+          window.BCJJFirebase.recordAppClick(app.id);
+        }
+      });
+
       // Interactive pointer spotlight glow
       card.addEventListener('pointermove', (event) => {
         const rect = card.getBoundingClientRect();
@@ -523,6 +569,10 @@
       });
 
       renderApps(activeFilter);
+      trackBcjjEvent('bcjj_filter_select', { category: activeFilter });
+      if (window.BCJJFirebase && typeof window.BCJJFirebase.recordFilterClick === 'function') {
+        window.BCJJFirebase.recordFilterClick(activeFilter);
+      }
     });
   }
 
@@ -543,6 +593,93 @@
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  /* ---------- BCJJ.com Contact Form ---------- */
+  function initContactForm() {
+    const form = document.getElementById('bcjj-contact-form');
+    if (!form) return;
+
+    const emailInput = document.getElementById('bcjj-contact-email');
+    const subjectInput = document.getElementById('bcjj-contact-subject');
+    const commentsInput = document.getElementById('bcjj-contact-comments');
+    const prefixedSubjectInput = document.getElementById('bcjj-contact-prefixed-subject');
+    const submitBtn = document.getElementById('bcjj-contact-submit');
+    const statusEl = document.getElementById('bcjj-contact-status');
+    const honeypotInput = form.querySelector('input[name="_gotcha"]');
+
+    const setStatus = (message, kind) => {
+      if (!statusEl) return;
+      statusEl.textContent = message;
+      statusEl.classList.remove('is-success', 'is-error');
+      if (kind === 'success') statusEl.classList.add('is-success');
+      if (kind === 'error') statusEl.classList.add('is-error');
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      // Silently ignore bot submissions caught by honeypot
+      if (honeypotInput && honeypotInput.value.trim() !== '') {
+        form.reset();
+        setStatus('Thank you for reaching out to BCJJ.com.', 'success');
+        return;
+      }
+
+      const email = emailInput ? emailInput.value.trim() : '';
+      const subject = subjectInput ? subjectInput.value.trim() : '';
+      const comments = commentsInput ? commentsInput.value.trim() : '';
+
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setStatus('Please enter a valid email address.', 'error');
+        if (emailInput) emailInput.focus();
+        return;
+      }
+
+      if (!subject) {
+        setStatus('Please enter a subject for your message.', 'error');
+        if (subjectInput) subjectInput.focus();
+        return;
+      }
+
+      if (!comments) {
+        setStatus('Please enter your comments before sending.', 'error');
+        if (commentsInput) commentsInput.focus();
+        return;
+      }
+
+      const tracedSubject = `[${BCJJ_CONFIG.appName}] ${subject}`;
+      if (prefixedSubjectInput) {
+        prefixedSubjectInput.value = tracedSubject;
+      }
+
+      if (!window.BCJJFirebase || typeof window.BCJJFirebase.submitContactMessage !== 'function') {
+        setStatus('Connecting to BCJJ.com messaging service — please try again in a second.', 'error');
+        return;
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+      setStatus('Sending your message to BCJJ.com…', '');
+
+      try {
+        await window.BCJJFirebase.submitContactMessage({
+          email,
+          subject,
+          tracedSubject,
+          comments,
+          pageUrl: window.location.href
+        });
+
+        form.reset();
+        setStatus('Message sent! Thank you for contacting BCJJ.com.', 'success');
+        trackBcjjEvent('bcjj_contact_submit', { method: 'firestore', status: 'success' });
+      } catch (_err) {
+        setStatus('Could not send your message right now. Please try again in a moment.', 'error');
+        trackBcjjEvent('bcjj_contact_submit', { method: 'firestore', status: 'error' });
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
   }
 
   /* ---------- PWA Service Worker & Install Prompt ---------- */
@@ -580,11 +717,27 @@
     });
   }
 
+  /* ---------- Record Live Portal Page View ---------- */
+  function initPageViewTracking() {
+    const record = () => {
+      if (window.BCJJFirebase && typeof window.BCJJFirebase.recordPageView === 'function') {
+        window.BCJJFirebase.recordPageView();
+      }
+    };
+    if (window.BCJJFirebase) {
+      record();
+    } else {
+      window.addEventListener('bcjj-firebase-ready', record, { once: true });
+    }
+  }
+
   /* ---------- Boot ---------- */
   initTheme();
   renderApps(activeFilter);
   initFilters();
   initWatermarkParallax();
   initSplash();
+  initContactForm();
+  initPageViewTracking();
   initPWA();
 })();

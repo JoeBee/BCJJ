@@ -2,13 +2,18 @@
    BCJJ.com — Progressive Web App Service Worker
    ========================================================================== */
 
-const CACHE_NAME = 'bcjj-portal-v2';
+const CACHE_NAME = 'bcjj-portal-v6';
 
 const PRECACHE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=9',
-  './app.js?v=9',
+  './styles.css?v=13',
+  './firebase-contact.js?v=13',
+  './app.js?v=13',
+  './stats/',
+  './stats/index.html',
+  './stats/stats.css?v=1',
+  './stats/stats.js?v=1',
   './manifest.webmanifest',
   './assets/favicon.svg?v=8',
   './assets/apple-touch-icon.png',
@@ -18,6 +23,7 @@ const PRECACHE_ASSETS = [
   './assets/icons/joe-beyer-resume.png',
   './assets/icons/hi-marine-invoicing.png',
   './assets/icons/jason-pratt-music.png',
+  './assets/icons/starry-fables.png',
   './assets/icons/spirit-animal-detector.png',
   './assets/icons/history-daily.png',
   './assets/icons/citizenship-daily.png',
