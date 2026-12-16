@@ -333,9 +333,64 @@
   color: var(--text-muted);
 }
 
-/* Console Shortcut Cards */
+/* Console Shortcut Cards (Owner-Only) */
+.consoles-section[hidden] {
+  display: none;
+}
+
 .consoles-head {
   margin-bottom: 1rem;
+  align-items: center;
+}
+
+.owner-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.38rem 0.75rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.owner-signout-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--tag-bg);
+  color: var(--text);
+  padding: 0.25rem 0.68rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+
+.owner-signout-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--accent-soft);
+  color: var(--accent-bright);
+}
+
+.footer-action--muted {
+  opacity: 0.62;
+}
+
+.footer-action--muted:hover {
+  opacity: 1;
+}
+
+.footer-action[hidden] {
+  display: none;
+}
+
+.owner-auth-notice {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--accent);
 }
 
 .console-grid {

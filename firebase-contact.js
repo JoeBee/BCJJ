@@ -1,9 +1,16 @@
 /* ==========================================================================
-   BCJJ.com — Firebase Cloud Firestore Contact & Live Stats Integration
-   Project: BCJJ (bcjj-portal) | Web App: BCJJ.com | Free Spark Tier
+   BCJJ.com — Firebase Firestore, Live Stats & Owner Google Auth Integration
+   Project: BCJJ (bcjj-portal) | Web App: BCJJ.com
    ========================================================================== */
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged
+} from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
 import {
   getFirestore,
   collection,
@@ -29,8 +36,22 @@ const firebaseConfig = {
   measurementId: 'G-MTY1YGSY4Y'
 };
 
+const OWNER_EMAIL = 'joebeyer3@gmail.com';
+
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+const auth = getAuth(app);
+const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+function isOwnerUser(user) {
+  return Boolean(
+    user &&
+      user.emailVerified &&
+      typeof user.email === 'string' &&
+      user.email.toLowerCase() === OWNER_EMAIL
+  );
+}
 
 function getTodayKey() {
   const now = new Date();
@@ -55,6 +76,35 @@ window.BCJJFirebase = {
   projectId: firebaseConfig.projectId,
   measurementId: firebaseConfig.measurementId,
 
+  onOwnerAuthChanged(callback) {
+    return onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        callback({ signedIn: false, isOwner: false, email: null });
+        return;
+      }
+      if (isOwnerUser(user)) {
+        callback({ signedIn: true, isOwner: true, email: user.email });
+      } else {
+        // Non-owner Google account: sign back out immediately
+        await signOut(auth).catch(() => {});
+        callback({ signedIn: false, isOwner: false, email: null, denied: true });
+      }
+    });
+  },
+
+  async signInOwner() {
+    const result = await signInWithPopup(auth, googleProvider);
+    if (!isOwnerUser(result.user)) {
+      await signOut(auth).catch(() => {});
+      throw new Error('NOT_OWNER');
+    }
+    return result.user.email;
+  },
+
+  async signOutOwner() {
+    await signOut(auth);
+  },
+
   async submitContactMessage({ email, subject, tracedSubject, comments, pageUrl }) {
     const docRef = await addDoc(collection(db, 'bcjj_contact_messages'), {
       app: 'BCJJ.com',
@@ -67,7 +117,6 @@ window.BCJJFirebase = {
       created_at: serverTimestamp()
     });
 
-    // Increment anonymous contact counter for /stats
     recordStat(
       { total_contacts: increment(1) },
       { contacts: increment(1) }
@@ -77,7 +126,6 @@ window.BCJJFirebase = {
   },
 
   recordPageView() {
-    // Count once per browser session to avoid noise on quick refreshes
     const key = 'bcjj_pv_' + getTodayKey();
     if (sessionStorage.getItem(key)) return;
     sessionStorage.setItem(key, '1');

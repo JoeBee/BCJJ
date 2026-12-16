@@ -1,6 +1,8 @@
 /* ==========================================================================
    BCJJ.com /stats — Live Dashboard Controller
-   Reads anonymous aggregate telemetry from Firebase Firestore (`bcjj-portal`)
+   Reads anonymous aggregate telemetry from Firebase Firestore (`bcjj-portal`).
+   Private GA4 & Firebase Console cards are rendered ONLY after verified owner
+   Google Sign-In (joebeyer3@gmail.com).
    ========================================================================== */
 
 (function () {
@@ -17,6 +19,37 @@
     { id: 'joes-races', title: "Joe's Races", icon: '../assets/icons/joes-races.png', contain: true }
   ];
 
+  const OWNER_CONSOLES = [
+    {
+      badge: 'GA4 LIVE',
+      title: 'Realtime Visitors',
+      desc: 'See live users on BCJJ.com right now, active locations, devices, and real-time click events.',
+      cta: 'Open GA4 Realtime ↗',
+      url: 'https://analytics.google.com/analytics/web/#/a421155390p570524256/realtime/overview'
+    },
+    {
+      badge: 'GA4 REPORTS',
+      title: 'Full Traffic & Events',
+      desc: 'Explore acquisition sources, countries, demographics, and custom <code>bcjj_*</code> event breakdowns (<code>G-MTY1YGSY4Y</code>).',
+      cta: 'Open GA4 Reports ↗',
+      url: 'https://analytics.google.com/analytics/web/#/a421155390p570524256/reports/reportinghub'
+    },
+    {
+      badge: 'FIRESTORE',
+      title: 'Contact Form Inbox',
+      desc: 'Read private messages submitted via the BCJJ.com Contact form (<code>bcjj_contact_messages</code>).',
+      cta: 'Open Contact Messages ↗',
+      url: 'https://console.firebase.google.com/project/bcjj-portal/firestore/databases/-default-/data/~2Fbcjj_contact_messages'
+    },
+    {
+      badge: 'FIREBASE',
+      title: 'BCJJ Firebase Console',
+      desc: 'Manage project <code>bcjj-portal</code>, Firestore security rules, Cloud Functions, and billing.',
+      cta: 'Open Firebase Console ↗',
+      url: 'https://console.firebase.google.com/project/bcjj-portal/overview'
+    }
+  ];
+
   const themeToggleBtn = document.getElementById('themeToggle');
   const refreshBtn = document.getElementById('refreshStatsBtn');
   const statusTextEl = document.getElementById('statsStatusText');
@@ -27,6 +60,13 @@
   const kpiTopAppHintEl = document.getElementById('kpiTopAppHint');
   const dailyChartEl = document.getElementById('dailyChart');
   const leaderboardEl = document.getElementById('appLeaderboard');
+
+  const ownerSectionEl = document.getElementById('ownerConsolesSection');
+  const ownerGridEl = document.getElementById('ownerConsoleGrid');
+  const ownerEmailLabelEl = document.getElementById('ownerEmailLabel');
+  const ownerSignInBtn = document.getElementById('ownerSignInBtn');
+  const ownerSignOutBtn = document.getElementById('ownerSignOutBtn');
+  const ownerAuthNoticeEl = document.getElementById('ownerAuthNotice');
 
   function initTheme() {
     const saved = localStorage.getItem('bcjj-theme');
@@ -50,6 +90,75 @@
     if (!isoDay || isoDay.length < 10) return isoDay || '';
     const [, m, d] = isoDay.split('-');
     return `${Number(m)}/${Number(d)}`;
+  }
+
+  function renderOwnerConsoles(isOwner, email) {
+    if (!ownerSectionEl || !ownerGridEl) return;
+
+    if (!isOwner) {
+      ownerSectionEl.hidden = true;
+      ownerGridEl.innerHTML = '';
+      if (ownerEmailLabelEl) ownerEmailLabelEl.textContent = '';
+      if (ownerSignInBtn) ownerSignInBtn.hidden = false;
+      return;
+    }
+
+    ownerGridEl.innerHTML = OWNER_CONSOLES.map(
+      (item) => `
+        <a
+          class="console-card"
+          href="${item.url}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="console-badge">${item.badge}</span>
+          <h3>${item.title}</h3>
+          <p>${item.desc}</p>
+          <span class="console-cta">${item.cta}</span>
+        </a>
+      `
+    ).join('');
+
+    if (ownerEmailLabelEl) ownerEmailLabelEl.textContent = email || '';
+    ownerSectionEl.hidden = false;
+    if (ownerSignInBtn) ownerSignInBtn.hidden = true;
+    if (ownerAuthNoticeEl) ownerAuthNoticeEl.textContent = '';
+  }
+
+  function initOwnerAuth() {
+    if (!window.BCJJFirebase || typeof window.BCJJFirebase.onOwnerAuthChanged !== 'function') {
+      return;
+    }
+
+    window.BCJJFirebase.onOwnerAuthChanged(({ isOwner, email, denied }) => {
+      renderOwnerConsoles(isOwner, email);
+      if (denied && ownerAuthNoticeEl) {
+        ownerAuthNoticeEl.textContent = 'Owner tools are restricted to the site owner account.';
+      }
+    });
+
+    if (ownerSignInBtn) {
+      ownerSignInBtn.addEventListener('click', async () => {
+        if (ownerAuthNoticeEl) ownerAuthNoticeEl.textContent = '';
+        try {
+          await window.BCJJFirebase.signInOwner();
+        } catch (err) {
+          if (!ownerAuthNoticeEl) return;
+          if (err && err.message === 'NOT_OWNER') {
+            ownerAuthNoticeEl.textContent = 'Owner tools are restricted to the site owner account.';
+          } else if (err && err.code !== 'auth/popup-closed-by-user') {
+            ownerAuthNoticeEl.textContent = 'Sign-in did not complete. Please try again.';
+          }
+        }
+      });
+    }
+
+    if (ownerSignOutBtn) {
+      ownerSignOutBtn.addEventListener('click', async () => {
+        await window.BCJJFirebase.signOutOwner().catch(() => {});
+        renderOwnerConsoles(false, null);
+      });
+    }
   }
 
   function renderDailyChart(dailyRows) {
@@ -152,10 +261,15 @@
       refreshBtn.addEventListener('click', loadStats);
     }
 
-    if (window.BCJJFirebase) {
+    const onReady = () => {
+      initOwnerAuth();
       loadStats();
+    };
+
+    if (window.BCJJFirebase) {
+      onReady();
     } else {
-      window.addEventListener('bcjj-firebase-ready', loadStats, { once: true });
+      window.addEventListener('bcjj-firebase-ready', onReady, { once: true });
     }
   }
 
