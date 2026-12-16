@@ -1,0 +1,15 @@
+# Dependencies
+functions/node_modules/
+node_modules/
+
+# Firebase logs & local secrets
+firebase-debug.log
+firebase-debug.*.log
+.firebase/
+.env
+.env.local
+functions/.secret.local
+
+# OS files
+.DS_Store
+Thumbs.db
