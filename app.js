@@ -34,7 +34,7 @@
       subtitle: 'Interactive Portfolio & AI Chatbot',
       url: 'https://joebeyerresume.web.app/',
       hostLabel: 'joebeyerresume.web.app',
-      icon: 'assets/icons/joe-beyer-resume.png',
+      icon: 'assets/icons/joe-beyer-resume.jpg?v=3',
       iconAlt: "Joe Beyer's Resume icon",
       mediaClass: 'card-media--portrait',
       category: 'work',

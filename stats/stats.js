@@ -9,7 +9,7 @@
   'use strict';
 
   const APPS = [
-    { id: 'joe-beyer-resume', title: "Joe Beyer's Resume", icon: '../assets/icons/joe-beyer-resume.png', contain: false },
+    { id: 'joe-beyer-resume', title: "Joe Beyer's Resume", icon: '../assets/icons/joe-beyer-resume.jpg?v=3', contain: false },
     { id: 'hi-marine-invoicing', title: 'Hi Marine Invoicing', icon: '../assets/icons/hi-marine-invoicing.png', contain: false },
     { id: 'jason-pratt-music', title: 'Jason Pratt Music', icon: '../assets/icons/jason-pratt-music.png', contain: false },
     { id: 'starry-fables', title: 'Starry Fables', icon: '../assets/icons/starry-fables.png', contain: false },
