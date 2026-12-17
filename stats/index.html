@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../styles.css?v=13">
-  <link rel="stylesheet" href="stats.css?v=2">
+  <link rel="stylesheet" href="stats.css?v=3">
 </head>
 <body>
   <!-- Reusable Stencil Wordmark -->
@@ -134,12 +134,17 @@
       <article class="panel-card">
         <div class="panel-head">
           <div>
-            <h2 class="panel-title">Daily Activity (Last 14 Days)</h2>
-            <p class="panel-sub">Portal sessions vs. application launches</p>
+            <h2 class="panel-title" id="dailyChartTitle">Daily Activity (Last 14 Days)</h2>
+            <p class="panel-sub" id="dailyChartSub">Portal sessions vs. application launches</p>
           </div>
-          <div class="chart-legend">
-            <span class="legend-item"><i class="swatch swatch--views"></i>Views</span>
-            <span class="legend-item"><i class="swatch swatch--clicks"></i>App Clicks</span>
+          <div class="chart-head-right">
+            <button id="clearAppFilterBtn" class="chart-reset-btn" type="button" hidden>
+              All Apps &times;
+            </button>
+            <div class="chart-legend" id="dailyChartLegend">
+              <span class="legend-item"><i class="swatch swatch--views"></i>Views</span>
+              <span class="legend-item"><i class="swatch swatch--clicks"></i>App Clicks</span>
+            </div>
           </div>
         </div>
         <div id="dailyChart" class="daily-chart" aria-live="polite">
@@ -151,7 +156,7 @@
         <div class="panel-head">
           <div>
             <h2 class="panel-title">App Launch Leaderboard</h2>
-            <p class="panel-sub">Click distribution across your 8 applications</p>
+            <p class="panel-sub">Click any app to see its day-by-day launch dates</p>
           </div>
         </div>
         <div id="appLeaderboard" class="leaderboard" aria-live="polite">
@@ -199,7 +204,7 @@
     </div>
   </footer>
 
-  <script type="module" src="../firebase-contact.js?v=14"></script>
-  <script src="stats.js?v=4" defer></script>
+  <script type="module" src="../firebase-contact.js?v=15"></script>
+  <script src="stats.js?v=5" defer></script>
 </body>
 </html>

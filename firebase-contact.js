@@ -143,7 +143,10 @@ window.BCJJFirebase = {
         total_app_clicks: increment(1),
         app_clicks: { [appId]: increment(1) }
       },
-      { app_clicks: increment(1) }
+      {
+        app_clicks: increment(1),
+        by_app: { [appId]: increment(1) }
+      }
     ).catch(() => {});
   },
 

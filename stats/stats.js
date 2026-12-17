@@ -59,6 +59,10 @@
   const kpiTopAppEl = document.getElementById('kpiTopApp');
   const kpiTopAppHintEl = document.getElementById('kpiTopAppHint');
   const dailyChartEl = document.getElementById('dailyChart');
+  const dailyChartTitleEl = document.getElementById('dailyChartTitle');
+  const dailyChartSubEl = document.getElementById('dailyChartSub');
+  const dailyChartLegendEl = document.getElementById('dailyChartLegend');
+  const clearAppFilterBtn = document.getElementById('clearAppFilterBtn');
   const leaderboardEl = document.getElementById('appLeaderboard');
 
   const ownerSectionEl = document.getElementById('ownerConsolesSection');
@@ -67,6 +71,10 @@
   const ownerSignInBtn = document.getElementById('ownerSignInBtn');
   const ownerSignOutBtn = document.getElementById('ownerSignOutBtn');
   const ownerAuthNoticeEl = document.getElementById('ownerAuthNotice');
+
+  let cachedSummary = {};
+  let cachedDaily = [];
+  let selectedAppId = null;
 
   function initTheme() {
     const saved = localStorage.getItem('bcjj-theme');
@@ -90,6 +98,24 @@
     if (!isoDay || isoDay.length < 10) return isoDay || '';
     const [, m, d] = isoDay.split('-');
     return `${Number(m)}/${Number(d)}`;
+  }
+
+  function formatMonthDay(isoDay) {
+    if (!isoDay || isoDay.length < 10) return isoDay || '';
+    const [y, m, d] = isoDay.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    return dt.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  }
+
+  function getAppDailyHistory(appId, dailyRows) {
+    const history = [];
+    (dailyRows || []).forEach((row) => {
+      const count = Number((row.by_app && row.by_app[appId]) || 0);
+      if (count > 0) {
+        history.push({ date: row.date, count });
+      }
+    });
+    return history.reverse(); // most recent day first
   }
 
   function renderOwnerConsoles(isOwner, email) {
@@ -163,9 +189,63 @@
 
   function renderDailyChart(dailyRows) {
     if (!dailyChartEl) return;
+
+    const selectedApp = selectedAppId ? APPS.find((a) => a.id === selectedAppId) : null;
+
+    if (dailyChartTitleEl) {
+      dailyChartTitleEl.textContent = selectedApp
+        ? `${selectedApp.title} — Daily Launches`
+        : 'Daily Activity (Last 14 Days)';
+    }
+    if (dailyChartSubEl) {
+      dailyChartSubEl.textContent = selectedApp
+        ? 'Days this application was launched from BCJJ.com'
+        : 'Portal sessions vs. application launches';
+    }
+    if (clearAppFilterBtn) {
+      clearAppFilterBtn.hidden = !selectedApp;
+    }
+    if (dailyChartLegendEl) {
+      dailyChartLegendEl.innerHTML = selectedApp
+        ? '<span class="legend-item"><i class="swatch swatch--clicks"></i>Launches</span>'
+        : '<span class="legend-item"><i class="swatch swatch--views"></i>Views</span>' +
+          '<span class="legend-item"><i class="swatch swatch--clicks"></i>App Clicks</span>';
+    }
+
     if (!dailyRows || dailyRows.length === 0) {
       dailyChartEl.innerHTML =
         '<p class="empty-note">No daily activity recorded yet. Visit the BCJJ.com portal or click an app card to see live data appear immediately.</p>';
+      return;
+    }
+
+    if (selectedApp) {
+      const appDaily = dailyRows.map((row) => ({
+        date: row.date,
+        count: Number((row.by_app && row.by_app[selectedApp.id]) || 0)
+      }));
+      const totalTracked = appDaily.reduce((sum, r) => sum + r.count, 0);
+
+      if (totalTracked === 0) {
+        dailyChartEl.innerHTML =
+          `<p class="empty-note">No per-day launch dates recorded yet for ${selectedApp.title}. Daily dates are tracked automatically on every new launch.</p>`;
+        return;
+      }
+
+      const maxVal = Math.max(1, ...appDaily.map((r) => r.count));
+      dailyChartEl.innerHTML = appDaily
+        .map((row) => {
+          const pct = row.count > 0 ? Math.max(8, Math.round((row.count / maxVal) * 100)) : 4;
+          return `
+            <div class="chart-col" title="${row.date}: ${row.count} launch${row.count === 1 ? '' : 'es'}">
+              <span class="chart-count">${row.count}</span>
+              <div class="chart-bars">
+                <div class="bar bar--clicks" style="height:${pct}%;opacity:${row.count > 0 ? 1 : 0.25}"></div>
+              </div>
+              <span class="chart-date">${formatShortDate(row.date)}</span>
+            </div>
+          `;
+        })
+        .join('');
       return;
     }
 
@@ -194,13 +274,14 @@
       .join('');
   }
 
-  function renderLeaderboard(appClicksMap) {
+  function renderLeaderboard(appClicksMap, dailyRows) {
     if (!leaderboardEl) return;
     const clicks = appClicksMap || {};
 
     const ranked = APPS.map((app) => ({
       ...app,
-      count: Number(clicks[app.id] || 0)
+      count: Number(clicks[app.id] || 0),
+      days: getAppDailyHistory(app.id, dailyRows)
     })).sort((a, b) => b.count - a.count);
 
     const maxCount = Math.max(1, ranked[0] ? ranked[0].count : 1);
@@ -216,20 +297,50 @@
     leaderboardEl.innerHTML = ranked
       .map((app) => {
         const widthPct = app.count > 0 ? Math.max(6, Math.round((app.count / maxCount) * 100)) : 0;
+        const isSelected = selectedAppId === app.id;
+        let daysMarkup = '';
+
+        if (app.days.length > 0) {
+          const shown = isSelected ? app.days : app.days.slice(0, 3);
+          const chips = shown
+            .map(
+              (entry) =>
+                `<span class="lb-day-chip">${formatMonthDay(entry.date)} <strong>${entry.count}</strong></span>`
+            )
+            .join('');
+          const moreCount = !isSelected && app.days.length > 3 ? app.days.length - 3 : 0;
+          const moreChip = moreCount > 0 ? `<span class="lb-day-chip">+${moreCount} more</span>` : '';
+          daysMarkup = `<div class="lb-days">${chips}${moreChip}</div>`;
+        } else if (isSelected) {
+          daysMarkup =
+            app.count > 0
+              ? '<div class="lb-days"><span class="lb-day-empty">Recorded before per-day tracking was enabled; new clicks will show dates here.</span></div>'
+              : '<div class="lb-days"><span class="lb-day-empty">No launches recorded yet.</span></div>';
+        }
+
         return `
-          <div class="lb-row">
-            <img class="lb-icon${app.contain ? ' lb-icon--contain' : ''}" src="${app.icon}" alt="" loading="eager">
-            <div class="lb-main">
-              <span class="lb-name">${app.title}</span>
-              <div class="lb-track">
-                <div class="lb-fill" style="width:${widthPct}%"></div>
+          <div class="lb-item${isSelected ? ' is-selected' : ''}" data-app-id="${app.id}" role="button" tabindex="0" aria-pressed="${isSelected}">
+            <div class="lb-row">
+              <img class="lb-icon${app.contain ? ' lb-icon--contain' : ''}" src="${app.icon}" alt="" loading="eager">
+              <div class="lb-main">
+                <span class="lb-name">${app.title}</span>
+                <div class="lb-track">
+                  <div class="lb-fill" style="width:${widthPct}%"></div>
+                </div>
               </div>
+              <span class="lb-val">${formatNumber(app.count)}</span>
             </div>
-            <span class="lb-val">${formatNumber(app.count)}</span>
+            ${daysMarkup}
           </div>
         `;
       })
       .join('');
+  }
+
+  function handleAppSelect(appId) {
+    selectedAppId = selectedAppId === appId ? null : appId;
+    renderDailyChart(cachedDaily);
+    renderLeaderboard(cachedSummary.app_clicks, cachedDaily);
   }
 
   async function loadStats() {
@@ -241,14 +352,23 @@
 
     try {
       const { summary, daily } = await window.BCJJFirebase.fetchStats();
-      kpiViewsEl.textContent = formatNumber(summary.total_views);
-      kpiClicksEl.textContent = formatNumber(summary.total_app_clicks);
-      kpiContactsEl.textContent = formatNumber(summary.total_contacts);
+      cachedSummary = summary || {};
+      cachedDaily = daily || [];
 
-      renderDailyChart(daily);
-      renderLeaderboard(summary.app_clicks);
+      kpiViewsEl.textContent = formatNumber(cachedSummary.total_views);
+      kpiClicksEl.textContent = formatNumber(cachedSummary.total_app_clicks);
+      kpiContactsEl.textContent = formatNumber(cachedSummary.total_contacts);
 
-      const nowStr = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      renderDailyChart(cachedDaily);
+      renderLeaderboard(cachedSummary.app_clicks, cachedDaily);
+
+      const nowStr = new Date().toLocaleString([], {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+      });
       if (statusTextEl) statusTextEl.textContent = `Live · synced ${nowStr}`;
     } catch (_err) {
       if (statusTextEl) statusTextEl.textContent = 'Could not load Firestore stats';
@@ -259,6 +379,27 @@
     initTheme();
     if (refreshBtn) {
       refreshBtn.addEventListener('click', loadStats);
+    }
+    if (clearAppFilterBtn) {
+      clearAppFilterBtn.addEventListener('click', () => {
+        selectedAppId = null;
+        renderDailyChart(cachedDaily);
+        renderLeaderboard(cachedSummary.app_clicks, cachedDaily);
+      });
+    }
+    if (leaderboardEl) {
+      leaderboardEl.addEventListener('click', (event) => {
+        const item = event.target.closest('.lb-item');
+        if (!item) return;
+        handleAppSelect(item.getAttribute('data-app-id'));
+      });
+      leaderboardEl.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        const item = event.target.closest('.lb-item');
+        if (!item) return;
+        event.preventDefault();
+        handleAppSelect(item.getAttribute('data-app-id'));
+      });
     }
 
     const onReady = () => {

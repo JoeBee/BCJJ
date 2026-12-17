@@ -58,6 +58,7 @@ service cloud.firestore {
           'date',
           'views',
           'app_clicks',
+          'by_app',
           'contacts',
           'updated_at'
         ])
