@@ -1,6 +1,6 @@
 {
   "id": "./",
-  "name": "BCJJ.com — Application Portal",
+  "name": "BCJJ",
   "short_name": "BCJJ",
   "description": "Central application portal for Joseph Beyer's web apps, tools, quizzes, and interactive PWAs.",
   "start_url": "./",
