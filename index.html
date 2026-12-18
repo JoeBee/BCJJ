@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link rel="stylesheet" href="styles.css?v=16">
 
   <!-- Google Analytics (GA4) for BCJJ.com (Firebase Project: bcjj-portal / Account: BCJJ) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-MTY1YGSY4Y"></script>
@@ -269,28 +269,11 @@
             A curated hub for Joseph Beyer's web applications — spanning applied AI, maritime software, daily trivia quizzes, music, and interactive PWAs.
           </p>
         </div>
-
-        <div class="hero-controls">
-          <nav class="filter-bar" aria-label="Filter applications by category" id="filterBar">
-            <button class="filter-pill is-active" type="button" data-filter="all">
-              All
-            </button>
-            <button class="filter-pill" type="button" data-filter="work">
-              Professional
-            </button>
-            <button class="filter-pill" type="button" data-filter="quizzes">
-              Quizzes &amp; Apps
-            </button>
-            <button class="filter-pill" type="button" data-filter="creative">
-              Hobbies
-            </button>
-          </nav>
-        </div>
       </div>
     </section>
 
-    <section class="portal container" aria-label="Featured Applications">
-      <div id="appGrid" class="app-grid">
+    <section class="portal container" aria-label="Application Sections">
+      <div id="appSections" class="expander-stack">
         <!-- Rendered by app.js -->
       </div>
     </section>
@@ -393,6 +376,6 @@
   </footer>
 
   <script type="module" src="firebase-contact.js?v=15"></script>
-  <script src="app.js?v=15" defer></script>
+  <script src="app.js?v=18" defer></script>
 </body>
 </html>

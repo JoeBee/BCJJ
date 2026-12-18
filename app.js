@@ -147,11 +147,26 @@
       description:
         'Zero-dependency offline PWA archiving 250 running events (including 242 marathons and ultras) with sortable columns, live search, video links, and a swipe-friendly photo lightbox.',
       tags: ['Vanilla JS', '250 Events', 'Offline PWA']
+    },
+    {
+      id: 'market-metric',
+      title: 'Market Metric',
+      subtitle: 'Quantitative Stock & Fund Prediction PWA',
+      url: 'https://joebee.github.io/MarketMetric/',
+      hostLabel: 'joebee.github.io/MarketMetric',
+      icon: 'assets/icons/market-metric.svg',
+      iconAlt: 'Market Metric ascending chart line icon',
+      mediaClass: 'card-media--market',
+      category: 'creative',
+      featured: false,
+      description:
+        'Evidence-based quantitative research PWA evaluating stocks, ETFs, index funds, and mutual funds across 15 backtested indicators with walk-forward Ridge/Logistic modeling, FRED macro regime detection, and immutable prediction tracking.',
+      tags: ['React 18 / TS', 'Walk-Forward ML', 'Offline PWA'],
+      underConstruction: true
     }
   ];
 
-  const appGrid = document.getElementById('appGrid');
-  const filterBar = document.getElementById('filterBar');
+  const appSections = document.getElementById('appSections');
   const splashEl = document.getElementById('splash');
   const splashCanvas = document.getElementById('splashWaveCanvas');
   const replaySplashBtn = document.getElementById('replaySplash');
@@ -163,7 +178,12 @@
   let splashTimers = [];
   let splashRafId = null;
   let splashDissolveStart = null;
-  let activeFilter = 'all';
+
+  const SECTIONS = [
+    { id: 'work', label: 'Professional', defaultOpen: true },
+    { id: 'quizzes', label: 'Quizzes & Apps', defaultOpen: true },
+    { id: 'creative', label: 'Hobbies', defaultOpen: true }
+  ];
 
   /* ---------- Theme Management ---------- */
   function initTheme() {
@@ -476,7 +496,7 @@
     runSplash();
   }
 
-  /* ---------- Render Application Portal Grid ---------- */
+  /* ---------- Render Application Expander Sections ---------- */
   function createArrowIcon() {
     return (
       '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
@@ -485,95 +505,155 @@
     );
   }
 
-  function renderApps(filter) {
-    const items =
-      filter === 'all'
-        ? APPLICATIONS
-        : APPLICATIONS.filter((app) => app.category === filter);
+  function createChevronIcon() {
+    return (
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M6 9l6 6 6-6"/></svg>'
+    );
+  }
 
-    appGrid.classList.toggle('is-filtered', filter !== 'all');
-    appGrid.innerHTML = '';
+  function createAppCard(app, idx, isAllSection) {
+    const card = document.createElement('a');
+    card.className = 'app-card' + (app.featured && isAllSection ? ' app-card--featured' : '');
+    card.href = app.url;
+    card.target = '_blank';
+    card.rel = 'noopener noreferrer';
+    card.style.setProperty('--delay', `${idx * 55}ms`);
+    card.setAttribute('aria-label', `${app.title} — ${app.subtitle} (opens in new tab)`);
+
+    const tagsMarkup = app.tags.map((t) => `<span class="tag">${t}</span>`).join('');
+    const underConstructionMarkup = app.underConstruction
+      ? `<div class="card-construction-sign" aria-label="Under Construction">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <span>Under Construction</span>
+        </div>`
+      : '';
+
+    card.innerHTML = `
+      <div class="card-media ${app.mediaClass}">
+        <img src="${app.icon}" alt="${app.iconAlt}" loading="${idx < 3 ? 'eager' : 'lazy'}" decoding="async">
+        ${underConstructionMarkup}
+      </div>
+      <div class="card-body">
+        <div class="card-top">
+          <div class="card-titles">
+            <h2 class="card-title">${app.title}</h2>
+            <p class="card-subtitle">${app.subtitle}</p>
+          </div>
+          <span class="card-arrow" aria-hidden="true">${createArrowIcon()}</span>
+        </div>
+        <p class="card-desc">${app.description}</p>
+        <div class="card-footer">
+          <div class="card-tags">${tagsMarkup}</div>
+          <span class="card-host">${app.hostLabel}</span>
+        </div>
+      </div>
+    `;
+
+    card.addEventListener('click', () => {
+      trackBcjjEvent('bcjj_app_click', {
+        app_id: app.id,
+        app_title: app.title,
+        app_category: app.category,
+        destination_url: app.url
+      });
+      if (window.BCJJFirebase && typeof window.BCJJFirebase.recordAppClick === 'function') {
+        window.BCJJFirebase.recordAppClick(app.id);
+      }
+    });
+
+    // Interactive pointer spotlight glow
+    card.addEventListener('pointermove', (event) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+      card.style.setProperty('--my', `${event.clientY - rect.top}px`);
+    });
+
+    return card;
+  }
+
+  function setPanelOpen(panel, trigger, content, isOpen) {
+    panel.classList.toggle('is-open', isOpen);
+    trigger.setAttribute('aria-expanded', String(isOpen));
+    content.setAttribute('aria-hidden', String(!isOpen));
+    content.inert = !isOpen;
+  }
+
+  function renderSections() {
+    if (!appSections) return;
+    appSections.innerHTML = '';
 
     const fragment = document.createDocumentFragment();
 
-    items.forEach((app, idx) => {
-      const card = document.createElement('a');
-      card.className = 'app-card' + (app.featured && filter === 'all' ? ' app-card--featured' : '');
-      card.href = app.url;
-      card.target = '_blank';
-      card.rel = 'noopener noreferrer';
-      card.style.setProperty('--delay', `${idx * 55}ms`);
-      card.setAttribute('aria-label', `${app.title} — ${app.subtitle} (opens in new tab)`);
+    SECTIONS.forEach((section) => {
+      const items =
+        section.id === 'all'
+          ? APPLICATIONS
+          : APPLICATIONS.filter((app) => app.category === section.id);
 
-      const tagsMarkup = app.tags.map((t) => `<span class="tag">${t}</span>`).join('');
+      const panel = document.createElement('section');
+      panel.className = 'expander-panel';
+      panel.dataset.section = section.id;
 
-      card.innerHTML = `
-        <div class="card-media ${app.mediaClass}">
-          <img src="${app.icon}" alt="${app.iconAlt}" loading="${idx < 3 ? 'eager' : 'lazy'}" decoding="async">
-        </div>
-        <div class="card-body">
-          <div class="card-top">
-            <div class="card-titles">
-              <h2 class="card-title">${app.title}</h2>
-              <p class="card-subtitle">${app.subtitle}</p>
-            </div>
-            <span class="card-arrow" aria-hidden="true">${createArrowIcon()}</span>
-          </div>
-          <p class="card-desc">${app.description}</p>
-          <div class="card-footer">
-            <div class="card-tags">${tagsMarkup}</div>
-            <span class="card-host">${app.hostLabel}</span>
-          </div>
-        </div>
+      const triggerId = `section-trigger-${section.id}`;
+      const contentId = `section-panel-${section.id}`;
+
+      const trigger = document.createElement('button');
+      trigger.type = 'button';
+      trigger.id = triggerId;
+      trigger.className = 'expander-trigger';
+      trigger.setAttribute('aria-controls', contentId);
+      trigger.innerHTML = `
+        <span class="expander-title-group">
+          <span class="expander-accent-dot" aria-hidden="true"></span>
+          <span class="expander-title">${section.label}</span>
+        </span>
+        <span class="expander-chevron" aria-hidden="true">${createChevronIcon()}</span>
       `;
 
-      card.addEventListener('click', () => {
-        trackBcjjEvent('bcjj_app_click', {
-          app_id: app.id,
-          app_title: app.title,
-          app_category: app.category,
-          destination_url: app.url
-        });
-        if (window.BCJJFirebase && typeof window.BCJJFirebase.recordAppClick === 'function') {
-          window.BCJJFirebase.recordAppClick(app.id);
+      const content = document.createElement('div');
+      content.id = contentId;
+      content.className = 'expander-content';
+      content.setAttribute('role', 'region');
+      content.setAttribute('aria-labelledby', triggerId);
+
+      const inner = document.createElement('div');
+      inner.className = 'expander-inner';
+
+      const grid = document.createElement('div');
+      grid.className = 'app-grid' + (section.id !== 'all' ? ' is-filtered' : '');
+
+      items.forEach((app, idx) => {
+        grid.appendChild(createAppCard(app, idx, section.id === 'all'));
+      });
+
+      inner.appendChild(grid);
+      content.appendChild(inner);
+      panel.appendChild(trigger);
+      panel.appendChild(content);
+
+      setPanelOpen(panel, trigger, content, section.defaultOpen);
+
+      trigger.addEventListener('click', () => {
+        const nextOpen = !panel.classList.contains('is-open');
+        setPanelOpen(panel, trigger, content, nextOpen);
+        if (nextOpen) {
+          trackBcjjEvent('bcjj_filter_select', { category: section.id });
+          if (window.BCJJFirebase && typeof window.BCJJFirebase.recordFilterClick === 'function') {
+            window.BCJJFirebase.recordFilterClick(section.id);
+          }
         }
       });
 
-      // Interactive pointer spotlight glow
-      card.addEventListener('pointermove', (event) => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
-        card.style.setProperty('--my', `${event.clientY - rect.top}px`);
-      });
-
-      fragment.appendChild(card);
+      fragment.appendChild(panel);
     });
 
-    appGrid.appendChild(fragment);
-  }
-
-  /* ---------- Category Filter Pills ---------- */
-  function initFilters() {
-    if (!filterBar) return;
-
-    filterBar.addEventListener('click', (event) => {
-      const btn = event.target.closest('.filter-pill');
-      if (!btn) return;
-
-      const nextFilter = btn.getAttribute('data-filter') || 'all';
-      if (nextFilter === activeFilter) return;
-
-      activeFilter = nextFilter;
-      filterBar.querySelectorAll('.filter-pill').forEach((pill) => {
-        pill.classList.toggle('is-active', pill === btn);
-      });
-
-      renderApps(activeFilter);
-      trackBcjjEvent('bcjj_filter_select', { category: activeFilter });
-      if (window.BCJJFirebase && typeof window.BCJJFirebase.recordFilterClick === 'function') {
-        window.BCJJFirebase.recordFilterClick(activeFilter);
-      }
-    });
+    appSections.appendChild(fragment);
   }
 
   /* ---------- Subtle Parallax on Monumental Stencil Watermark ---------- */
@@ -733,8 +813,7 @@
 
   /* ---------- Boot ---------- */
   initTheme();
-  renderApps(activeFilter);
-  initFilters();
+  renderSections();
   initWatermarkParallax();
   initSplash();
   initContactForm();

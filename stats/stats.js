@@ -8,6 +8,13 @@
 (function () {
   'use strict';
 
+  const PORTAL_ENTRY = {
+    id: 'bcjj-portal',
+    title: 'BCJJ.com',
+    icon: '../assets/icon-192.png',
+    contain: false
+  };
+
   const APPS = [
     { id: 'joe-beyer-resume', title: "Joe Beyer's Resume", icon: '../assets/icons/joe-beyer-resume.jpg?v=3', contain: false },
     { id: 'hi-marine-invoicing', title: 'Hi Marine Invoicing', icon: '../assets/icons/hi-marine-invoicing.png', contain: false },
@@ -16,7 +23,8 @@
     { id: 'spirit-animal-detector', title: 'Spirit Animal Detector', icon: '../assets/icons/spirit-animal-detector.png', contain: false },
     { id: 'history-daily', title: 'History Daily', icon: '../assets/icons/history-daily.png', contain: true },
     { id: 'citizenship-daily', title: 'Citizenship Daily', icon: '../assets/icons/citizenship-daily.png', contain: true },
-    { id: 'joes-races', title: "Joe's Races", icon: '../assets/icons/joes-races.png', contain: true }
+    { id: 'joes-races', title: "Joe's Races", icon: '../assets/icons/joes-races.png', contain: true },
+    { id: 'market-metric', title: 'Market Metric', icon: '../assets/icons/market-metric.svg', contain: false }
   ];
 
   const OWNER_CONSOLES = [
@@ -110,7 +118,10 @@
   function getAppDailyHistory(appId, dailyRows) {
     const history = [];
     (dailyRows || []).forEach((row) => {
-      const count = Number((row.by_app && row.by_app[appId]) || 0);
+      const count =
+        appId === PORTAL_ENTRY.id
+          ? Number(row.views || 0)
+          : Number((row.by_app && row.by_app[appId]) || 0);
       if (count > 0) {
         history.push({ date: row.date, count });
       }
@@ -190,16 +201,24 @@
   function renderDailyChart(dailyRows) {
     if (!dailyChartEl) return;
 
-    const selectedApp = selectedAppId ? APPS.find((a) => a.id === selectedAppId) : null;
+    const selectedApp =
+      selectedAppId === PORTAL_ENTRY.id
+        ? PORTAL_ENTRY
+        : selectedAppId
+          ? APPS.find((a) => a.id === selectedAppId)
+          : null;
+    const isPortalSelected = Boolean(selectedApp && selectedApp.id === PORTAL_ENTRY.id);
 
     if (dailyChartTitleEl) {
       dailyChartTitleEl.textContent = selectedApp
-        ? `${selectedApp.title} — Daily Launches`
+        ? `${selectedApp.title} — ${isPortalSelected ? 'Daily Views' : 'Daily Launches'}`
         : 'Daily Activity (Last 14 Days)';
     }
     if (dailyChartSubEl) {
       dailyChartSubEl.textContent = selectedApp
-        ? 'Days this application was launched from BCJJ.com'
+        ? isPortalSelected
+          ? 'Days visitors opened BCJJ.com'
+          : 'Days this application was launched from BCJJ.com'
         : 'Portal sessions vs. application launches';
     }
     if (clearAppFilterBtn) {
@@ -207,7 +226,9 @@
     }
     if (dailyChartLegendEl) {
       dailyChartLegendEl.innerHTML = selectedApp
-        ? '<span class="legend-item"><i class="swatch swatch--clicks"></i>Launches</span>'
+        ? isPortalSelected
+          ? '<span class="legend-item"><i class="swatch swatch--views"></i>Views</span>'
+          : '<span class="legend-item"><i class="swatch swatch--clicks"></i>Launches</span>'
         : '<span class="legend-item"><i class="swatch swatch--views"></i>Views</span>' +
           '<span class="legend-item"><i class="swatch swatch--clicks"></i>App Clicks</span>';
     }
@@ -221,25 +242,30 @@
     if (selectedApp) {
       const appDaily = dailyRows.map((row) => ({
         date: row.date,
-        count: Number((row.by_app && row.by_app[selectedApp.id]) || 0)
+        count: isPortalSelected
+          ? Number(row.views || 0)
+          : Number((row.by_app && row.by_app[selectedApp.id]) || 0)
       }));
       const totalTracked = appDaily.reduce((sum, r) => sum + r.count, 0);
 
       if (totalTracked === 0) {
         dailyChartEl.innerHTML =
-          `<p class="empty-note">No per-day launch dates recorded yet for ${selectedApp.title}. Daily dates are tracked automatically on every new launch.</p>`;
+          `<p class="empty-note">No per-day ${isPortalSelected ? 'views' : 'launch dates'} recorded yet for ${selectedApp.title}. Daily dates are tracked automatically on every new ${isPortalSelected ? 'visit' : 'launch'}.</p>`;
         return;
       }
 
       const maxVal = Math.max(1, ...appDaily.map((r) => r.count));
+      const barClass = isPortalSelected ? 'bar--views' : 'bar--clicks';
+      const unitLabel = isPortalSelected ? 'view' : 'launch';
+      const unitPlural = isPortalSelected ? 'views' : 'launches';
       dailyChartEl.innerHTML = appDaily
         .map((row) => {
           const pct = row.count > 0 ? Math.max(8, Math.round((row.count / maxVal) * 100)) : 4;
           return `
-            <div class="chart-col" title="${row.date}: ${row.count} launch${row.count === 1 ? '' : 'es'}">
+            <div class="chart-col" title="${row.date}: ${row.count} ${row.count === 1 ? unitLabel : unitPlural}">
               <span class="chart-count">${row.count}</span>
               <div class="chart-bars">
-                <div class="bar bar--clicks" style="height:${pct}%;opacity:${row.count > 0 ? 1 : 0.25}"></div>
+                <div class="bar ${barClass}" style="height:${pct}%;opacity:${row.count > 0 ? 1 : 0.25}"></div>
               </div>
               <span class="chart-date">${formatShortDate(row.date)}</span>
             </div>
@@ -278,13 +304,20 @@
     if (!leaderboardEl) return;
     const clicks = appClicksMap || {};
 
+    const portalRow = {
+      ...PORTAL_ENTRY,
+      count: Number(cachedSummary.total_views || 0),
+      days: getAppDailyHistory(PORTAL_ENTRY.id, dailyRows)
+    };
+
     const ranked = APPS.map((app) => ({
       ...app,
       count: Number(clicks[app.id] || 0),
       days: getAppDailyHistory(app.id, dailyRows)
     })).sort((a, b) => b.count - a.count);
 
-    const maxCount = Math.max(1, ranked[0] ? ranked[0].count : 1);
+    const rows = [portalRow, ...ranked];
+    const maxCount = Math.max(1, portalRow.count, ranked[0] ? ranked[0].count : 1);
 
     if (ranked[0] && ranked[0].count > 0) {
       kpiTopAppEl.textContent = ranked[0].title;
@@ -294,7 +327,7 @@
       kpiTopAppHintEl.textContent = 'Waiting for first app click';
     }
 
-    leaderboardEl.innerHTML = ranked
+    leaderboardEl.innerHTML = rows
       .map((app) => {
         const widthPct = app.count > 0 ? Math.max(6, Math.round((app.count / maxCount) * 100)) : 0;
         const isSelected = selectedAppId === app.id;
