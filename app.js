@@ -236,9 +236,9 @@
     };
 
     resize();
-    splashEl.classList.add('is-canvas-ready');
 
     const startTime = performance.now();
+    let canvasReadyAdded = false;
 
     // Rich rainbow spectrum tuned to glow against deep midnight navy
     const rainbowStops = [
@@ -409,6 +409,11 @@
         ctx.restore();
       }
 
+      if (!canvasReadyAdded) {
+        canvasReadyAdded = true;
+        splashEl.classList.add('is-canvas-ready');
+      }
+
       if (dissolveP < 1) {
         splashRafId = window.requestAnimationFrame(renderFrame);
       } else {
@@ -417,7 +422,7 @@
       }
     };
 
-    splashRafId = window.requestAnimationFrame(renderFrame);
+    renderFrame(startTime);
   }
 
   function dismissSplash() {
@@ -454,21 +459,19 @@
 
     clearSplashTimers();
     splashDissolveStart = null;
-    splashEl.classList.remove('is-leaving', 'is-hidden');
+    const isReplay = splashEl.classList.contains('is-playing');
+    splashEl.classList.remove('is-leaving', 'is-hidden', 'is-canvas-ready');
     document.body.classList.add('splash-active');
 
-    // Restart SVG animations cleanly when replaying
-    const animatedEls = splashEl.querySelectorAll(
-      '.art-ring, .art-rule, .splash-ghost, .art-fill-group, .art-letter path, .art-letter rect, .splash-signature'
-    );
-    animatedEls.forEach((el) => {
-      el.style.animation = 'none';
-      void el.getBoundingClientRect();
-      el.style.animation = '';
-    });
+    // Start (or cleanly restart on replay) SVG animations in sync with the canvas
+    if (isReplay) {
+      splashEl.classList.remove('is-playing');
+      void splashEl.offsetWidth;
+    }
 
     const dissolveDuration = 1650;
     startSplashCanvas(dissolveDuration);
+    splashEl.classList.add('is-playing');
 
     // Hold ~1.55s while BCJJ draws over deep navy & rainbow waves, then sweep-dissolve into main portal
     const displayDuration = prefersReducedMotion ? 400 : 1550;
