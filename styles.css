@@ -912,8 +912,8 @@ body.splash-active {
 }
 
 .card-media--spirit {
-  background: #5c4bf0;
-  padding: 6px;
+  background: linear-gradient(135deg, #6c5ce7 0%, #5a48de 50%, #4834d4 100%);
+  padding: 0;
 }
 .card-media--spirit img {
   width: auto;
