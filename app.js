@@ -59,6 +59,21 @@
       tags: ['Angular 21', 'ExcelJS', 'Cloud Functions']
     },
     {
+      id: 'vessel-tracker-auto',
+      title: 'Vessel Tracker Auto',
+      subtitle: 'Automated AIS Data Monitor & Dashboard',
+      url: 'https://joebee.github.io/VesselTrackerDashboard/',
+      hostLabel: 'joebee.github.io/VesselTrackerDashboard',
+      icon: 'assets/icons/vessel-tracker-auto.svg',
+      iconAlt: 'Vessel Tracker Auto anchor icon',
+      mediaClass: 'card-media--vessel',
+      category: 'work',
+      featured: false,
+      description:
+        'Automated maritime AIS data monitor and web dashboard scheduled via GitHub Actions in New York time. Fetches vessel positions from the VesselTracker API, applies port/date exclusions and destination normalization, syncs snapshots to Google Sheets, and supports CSV filtering and on-demand runs.',
+      tags: ['Node.js', 'GitHub Actions', 'Google Sheets']
+    },
+    {
       id: 'jason-pratt-music',
       title: 'Jason Pratt Music',
       subtitle: 'Official Musician Website',
@@ -160,9 +175,8 @@
       category: 'creative',
       featured: false,
       description:
-        'Evidence-based quantitative research PWA evaluating stocks, ETFs, index funds, and mutual funds across 15 backtested indicators with walk-forward Ridge/Logistic modeling, FRED macro regime detection, and immutable prediction tracking.',
-      tags: ['React 18 / TS', 'Walk-Forward ML', 'Offline PWA'],
-      underConstruction: true
+        'Stock and fund prediction PWA featuring Top 5 Picks across short-, medium-, and long-term horizons, instant search to score any ticker, plain-English risk and metric breakdowns, and immutable Prediction History tracked against major market benchmarks—powered by 15 backtested indicators and walk-forward modeling.',
+      tags: ['React 18 / TS', 'Walk-Forward ML', 'Offline PWA']
     }
   ];
 
@@ -181,7 +195,7 @@
 
   const SECTIONS = [
     { id: 'work', label: 'Professional', defaultOpen: true },
-    { id: 'quizzes', label: 'Quizzes & Apps', defaultOpen: true },
+    { id: 'quizzes', label: 'Apps & Games', defaultOpen: true },
     { id: 'creative', label: 'Hobbies', defaultOpen: true }
   ];
 

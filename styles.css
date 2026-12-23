@@ -966,6 +966,17 @@ body.splash-active {
   filter: drop-shadow(0 8px 20px rgba(52, 211, 153, 0.18));
 }
 
+.card-media--vessel {
+  background: linear-gradient(135deg, #07192f 0%, #0e3460 55%, #0284c7 100%);
+  padding: 26px;
+}
+.card-media--vessel img {
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 24px rgba(14, 165, 233, 0.35));
+}
+
 /* Under Construction Sign Overlay */
 .card-construction-sign {
   position: absolute;

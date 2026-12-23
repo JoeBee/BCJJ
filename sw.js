@@ -2,14 +2,14 @@
    BCJJ.com — Progressive Web App Service Worker
    ========================================================================== */
 
-const CACHE_NAME = 'bcjj-portal-v17';
+const CACHE_NAME = 'bcjj-portal-v19';
 
 const PRECACHE_ASSETS = [
   './',
   './index.html',
-  './styles.css?v=18',
+  './styles.css?v=19',
   './firebase-contact.js?v=15',
-  './app.js?v=20',
+  './app.js?v=22',
   './stats/',
   './stats/index.html',
   './stats/stats.css?v=3',
@@ -28,7 +28,8 @@ const PRECACHE_ASSETS = [
   './assets/icons/history-daily.png',
   './assets/icons/citizenship-daily.png',
   './assets/icons/joes-races.png',
-  './assets/icons/market-metric.svg'
+  './assets/icons/market-metric.svg',
+  './assets/icons/vessel-tracker-auto.svg'
 ];
 
 self.addEventListener('install', (event) => {
